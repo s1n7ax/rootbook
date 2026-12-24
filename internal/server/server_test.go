@@ -493,9 +493,15 @@ func TestAFileFromBeforePropertiesLoads(t *testing.T) {
 	r.signIn()
 	r.want(http.StatusUnprocessableEntity, "POST", "/api/import", file(3)) // from a newer version
 	r.want(http.StatusOK, "POST", "/api/import", file(1))
+	want := 0
+	for _, x := range c.Before {
+		if x.Collection == model.Trees {
+			want++
+		}
+	}
 	trees, err := store.List[model.Tree](t.Context(), r.store, model.Trees)
-	if err != nil || len(trees) != 4 {
-		t.Fatalf("got %d trees (%v), want 4", len(trees), err)
+	if err != nil || len(trees) != want {
+		t.Fatalf("got %d trees (%v), want %d", len(trees), err, want)
 	}
 	for _, x := range trees {
 		if want := (model.Former{Property: "first", TreeID: "P01"}); x.ID == "t1" && (x.Data.TreeID != "Coconut 1" || x.Data.Former[0] != want) {
