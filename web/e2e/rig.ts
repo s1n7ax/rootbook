@@ -95,18 +95,25 @@ export async function addTree(page: Page, id: string, planted = '', property = '
 	await expect(page.getByLabel('Tree ID')).toHaveValue(id);
 	await page.getByLabel('Planted on').fill(planted);
 	if (planted) await page.getByLabel('Status').selectOption('planted');
-	await page.getByRole('button', { name: 'Save' }).click();
+	await save(page);
 	await expect(page.getByRole('heading', { name: 'Trees' })).toBeVisible();
+}
+
+/** Saves the form that is open, and waits until it has closed, so that another page can be opened. */
+export async function save(page: Page): Promise<void> {
+	const button = page.getByRole('button', { name: 'Save' });
+	await button.click();
+	await expect(button).toBeHidden();
 }
 
 /** Adds a property next to the first one, which is then called Home. */
 export async function addProperty(page: Page, name: string): Promise<void> {
 	await page.goto('/properties/first');
 	await page.getByLabel('Name').fill('Home');
-	await page.getByRole('button', { name: 'Save' }).click();
+	await save(page);
 	await page.getByRole('link', { name: 'Add property' }).click();
 	await page.getByLabel('Name').fill(name);
-	await page.getByRole('button', { name: 'Save' }).click();
+	await save(page);
 	await expect(page.locator('.list li')).toHaveCount(2);
 }
 

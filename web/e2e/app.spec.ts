@@ -1,4 +1,4 @@
-import { addProperty, addTree, device, expect, password, picture, sent, test } from './rig.ts';
+import { addProperty, addTree, device, expect, password, picture, save, sent, test } from './rig.ts';
 
 test('only the password opens the app, and the device stays signed in', async ({ browser, rootbook }) => {
 	const context = await browser.newContext({ baseURL: rootbook.url });
@@ -361,7 +361,7 @@ test('rainy days are named for a fertilizer job that is due', async ({ browser, 
 	const place = async (latitude: string) => {
 		await page.getByLabel('Latitude').fill(latitude);
 		await page.getByLabel('Longitude').fill('2.345');
-		await page.getByRole('button', { name: 'Save' }).click();
+		await save(page);
 	};
 	await place('1.234');
 	await sent(page);
@@ -382,7 +382,7 @@ test('rainy days are named for a fertilizer job that is due', async ({ browser, 
 	await page.getByLabel('Property').selectOption('Hill');
 	await page.getByLabel('Action').selectOption('Fertilizer');
 	await page.getByLabel('Date').fill(day(5));
-	await page.getByRole('button', { name: 'Save' }).click();
+	await save(page);
 	await sent(page);
 	await page.goto('/');
 	const hill = page.locator('.list li', { hasText: 'Compost on the hill' });
@@ -487,16 +487,16 @@ test('every screen fits a phone', async ({ browser, rootbook }) => {
 	await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
 	await page.getByLabel('Action').selectOption('Fertilizer');
 	await page.getByLabel('It repeats').check();
-	await page.getByRole('button', { name: 'Save' }).click();
+	await save(page);
 	await page.goto('/materials/new');
 	await page.getByLabel('Name').fill(long);
 	await page.getByLabel('Separately at each property').check();
-	await page.getByRole('button', { name: 'Save' }).click();
+	await save(page);
 	await page.goto('/purchases/new');
 	await page.getByLabel('Item').fill(long);
 	await page.getByLabel('Total (LKR)').fill('99999999');
 	await page.getByLabel('Category').fill(long);
-	await page.getByRole('button', { name: 'Save' }).click();
+	await save(page);
 	await page.goto('/trees');
 	const tree = (await page.getByRole('link', { name: 'Coconut 1' }).getAttribute('href'))!;
 	const paths = [
@@ -588,13 +588,13 @@ test('each property has its own trees, jobs and log', async ({ browser, rootbook
 		await expect(page.getByRole('checkbox')).toHaveCount(2);
 		await page.getByLabel('Coconut 1').check();
 		await page.getByLabel('Details').fill(`Watered at ${property}`);
-		await page.getByRole('button', { name: 'Save' }).click();
+		await save(page);
 		await page.goto('/jobs/new');
 		await page.getByLabel('What has to be done').fill(`Weed at ${property}`);
 		await page.getByLabel('Property').selectOption(property);
 		await page.getByLabel('Coconut 1').check();
 		await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
-		await page.getByRole('button', { name: 'Save' }).click();
+		await save(page);
 	}
 
 	// With all of them shown, the name of the property is next to the tree ID.
@@ -644,7 +644,7 @@ test('a tree is moved with its history, photos and jobs', async ({ browser, root
 	await page.getByLabel('Property').selectOption('Home');
 	await page.getByRole('button', { name: 'All' }).click();
 	await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
-	await page.getByRole('button', { name: 'Save' }).click();
+	await save(page);
 
 	await page.goto('/trees');
 	await page.locator('section', { hasText: 'Home' }).getByRole('link', { name: 'Coconut 1' }).click();
