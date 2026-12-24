@@ -9,7 +9,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -25,6 +26,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2026-09-08",
 							"trees": [
 								"a"
@@ -82,9 +84,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2027-03-08",
+					"key": "r6:2027-03-08:home",
 					"title": "Palm mix",
 					"date": "2027-03-08",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -102,7 +105,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -118,6 +122,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2026-09-08",
 							"trees": [
 								"a"
@@ -136,6 +141,7 @@
 					{
 						"id": "e2",
 						"data": {
+							"property": "home",
 							"date": "2027-03-12",
 							"trees": [
 								"a"
@@ -193,9 +199,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2027-09-12",
+					"key": "r6:2027-09-12:home",
 					"title": "Palm mix",
 					"date": "2027-09-12",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -213,7 +220,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -229,6 +237,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2026-09-08",
 							"trees": [
 								"a"
@@ -279,7 +288,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -333,9 +343,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2027-03-08",
+					"key": "r6:2027-03-08:home",
 					"title": "Palm mix",
 					"date": "2027-03-08",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -353,7 +364,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -369,6 +381,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2026-09-08",
 							"trees": [
 								"a"
@@ -426,9 +439,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r9:2027-06-08",
+					"key": "r9:2027-06-08:home",
 					"title": "Palm mix",
 					"date": "2027-06-08",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -446,7 +460,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -462,6 +477,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2026-09-08",
 							"trees": [
 								"a"
@@ -480,6 +496,7 @@
 					{
 						"id": "e2",
 						"data": {
+							"property": "home",
 							"date": "2027-01-05",
 							"trees": [
 								"a"
@@ -537,9 +554,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2027-03-08",
+					"key": "r6:2027-03-08:home",
 					"title": "Palm mix",
 					"date": "2027-03-08",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -557,7 +575,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -573,6 +592,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2026-09-08",
 							"trees": [
 								"a"
@@ -591,6 +611,7 @@
 					{
 						"id": "e2",
 						"data": {
+							"property": "home",
 							"date": "2027-01-05",
 							"trees": [
 								"a"
@@ -648,9 +669,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2027-03-08",
+					"key": "r6:2027-03-08:home",
 					"title": "Palm mix",
 					"date": "2027-03-08",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -668,7 +690,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -684,6 +707,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2027-03-08",
 							"trees": [
 								"a"
@@ -755,9 +779,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r12:2027-09-08",
+					"key": "r12:2027-09-08:home",
 					"title": "Palm mix",
 					"date": "2027-09-08",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -775,7 +800,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -843,9 +869,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r12:2027-09-08",
+					"key": "r12:2027-09-08:home",
 					"title": "Palm mix",
 					"date": "2027-09-08",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -863,7 +890,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -925,7 +953,8 @@
 					{
 						"id": "b",
 						"data": {
-							"treeId": "T02",
+							"property": "home",
+							"treeId": "Coconut 2",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -939,7 +968,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -993,12 +1023,132 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2027-03-08",
+					"key": "r6:2027-03-08:home",
 					"title": "Palm mix",
 					"date": "2027-03-08",
+					"property": "home",
 					"trees": [
 						"a",
 						"b"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "trees of two properties with the same amount on the same day are two jobs",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"property": "home",
+							"treeId": "Coconut 1",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					},
+					{
+						"id": "b",
+						"data": {
+							"property": "hill",
+							"treeId": "Coconut 1",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					},
+					{
+						"id": "c",
+						"data": {
+							"property": "home",
+							"treeId": "Coconut 2",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-03-08:hill",
+					"title": "Palm mix",
+					"date": "2027-03-08",
+					"property": "hill",
+					"trees": [
+						"b"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				},
+				{
+					"key": "r6:2027-03-08:home",
+					"title": "Palm mix",
+					"date": "2027-03-08",
+					"property": "home",
+					"trees": [
+						"a",
+						"c"
 					],
 					"fertilizer": true,
 					"material": "ypm",
@@ -1014,7 +1164,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1028,7 +1179,8 @@
 					{
 						"id": "b",
 						"data": {
-							"treeId": "T02",
+							"property": "home",
+							"treeId": "Coconut 2",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1082,9 +1234,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2027-03-08",
+					"key": "r6:2027-03-08:home",
 					"title": "Palm mix",
 					"date": "2027-03-08",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -1093,9 +1246,10 @@
 					"amount": 800
 				},
 				{
-					"key": "r6:2027-03-10",
+					"key": "r6:2027-03-10:home",
 					"title": "Palm mix",
 					"date": "2027-03-10",
+					"property": "home",
 					"trees": [
 						"b"
 					],
@@ -1113,7 +1267,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1127,7 +1282,8 @@
 					{
 						"id": "b",
 						"data": {
-							"treeId": "T02",
+							"property": "home",
+							"treeId": "Coconut 2",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1191,9 +1347,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2027-03-08",
+					"key": "r6:2027-03-08:home",
 					"title": "Palm mix",
 					"date": "2027-03-08",
+					"property": "home",
 					"trees": [
 						"b"
 					],
@@ -1202,9 +1359,10 @@
 					"amount": 800
 				},
 				{
-					"key": "r6:2027-03-20",
+					"key": "r6:2027-03-20:home",
 					"title": "Palm mix",
 					"date": "2027-03-20",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -1222,7 +1380,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1238,6 +1397,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2027-03-21",
 							"trees": [
 								"a"
@@ -1305,9 +1465,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2027-09-21",
+					"key": "r6:2027-09-21:home",
 					"title": "Palm mix",
 					"date": "2027-09-21",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -1325,7 +1486,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1341,6 +1503,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2027-02-01",
 							"trees": [
 								"a"
@@ -1422,9 +1585,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r12:2027-09-20",
+					"key": "r12:2027-09-20:home",
 					"title": "Palm mix",
 					"date": "2027-09-20",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -1442,7 +1606,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1456,7 +1621,8 @@
 					{
 						"id": "b",
 						"data": {
-							"treeId": "T02",
+							"property": "home",
+							"treeId": "Coconut 2",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1470,7 +1636,8 @@
 					{
 						"id": "c",
 						"data": {
-							"treeId": "T03",
+							"property": "home",
+							"treeId": "Mango 1",
 							"kind": "Mango",
 							"type": "",
 							"boughtDate": "",
@@ -1532,7 +1699,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "coconut ",
 							"type": "",
 							"boughtDate": "",
@@ -1586,9 +1754,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2027-03-08",
+					"key": "r6:2027-03-08:home",
 					"title": "Palm mix",
 					"date": "2027-03-08",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -1606,7 +1775,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1660,9 +1830,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2027-02-28",
+					"key": "r6:2027-02-28:home",
 					"title": "Palm mix",
 					"date": "2027-02-28",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -1680,7 +1851,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1734,9 +1906,10 @@
 			},
 			"jobs": [
 				{
-					"key": "r6:2028-02-29",
+					"key": "r6:2028-02-29:home",
 					"title": "Palm mix",
 					"date": "2028-02-29",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -1754,7 +1927,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1770,6 +1944,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2026-12-20",
 							"trees": [
 								"a"
@@ -1787,6 +1962,7 @@
 						"data": {
 							"title": "Check the guard",
 							"action": "Other",
+							"property": "",
 							"trees": [
 								"a"
 							],
@@ -1801,6 +1977,7 @@
 						"data": {
 							"title": "Buy a tag",
 							"action": "Other",
+							"property": "",
 							"trees": [],
 							"date": "2026-12-26",
 							"after": "",
@@ -1837,6 +2014,7 @@
 					"key": "j2",
 					"title": "Buy a tag",
 					"date": "2026-12-26",
+					"property": "",
 					"trees": [],
 					"fertilizer": false,
 					"material": "",
@@ -1852,7 +2030,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1871,6 +2050,7 @@
 						"data": {
 							"title": "No date yet",
 							"action": "Other",
+							"property": "",
 							"trees": [],
 							"date": "",
 							"after": "",
@@ -1883,6 +2063,7 @@
 						"data": {
 							"title": "Later",
 							"action": "Other",
+							"property": "",
 							"trees": [],
 							"date": "2027-01-05",
 							"after": "",
@@ -1895,6 +2076,7 @@
 						"data": {
 							"title": "Sooner",
 							"action": "Other",
+							"property": "",
 							"trees": [],
 							"date": "2026-12-01",
 							"after": "",
@@ -1931,6 +2113,7 @@
 					"key": "j3",
 					"title": "Sooner",
 					"date": "2026-12-01",
+					"property": "",
 					"trees": [],
 					"fertilizer": false,
 					"material": "",
@@ -1940,6 +2123,7 @@
 					"key": "j2",
 					"title": "Later",
 					"date": "2027-01-05",
+					"property": "",
 					"trees": [],
 					"fertilizer": false,
 					"material": "",
@@ -1949,6 +2133,7 @@
 					"key": "j1",
 					"title": "No date yet",
 					"date": "",
+					"property": "",
 					"trees": [],
 					"fertilizer": false,
 					"material": "",
@@ -1964,7 +2149,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -1980,6 +2166,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2026-12-23",
 							"trees": [
 								"a"
@@ -1997,6 +2184,7 @@
 						"data": {
 							"title": "Water",
 							"action": "Other",
+							"property": "",
 							"trees": [
 								"a"
 							],
@@ -2038,6 +2226,7 @@
 					"key": "j1",
 					"title": "Water",
 					"date": "2026-12-26",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -2055,7 +2244,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -2071,6 +2261,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2026-12-23",
 							"trees": [
 								"a"
@@ -2084,6 +2275,7 @@
 					{
 						"id": "e2",
 						"data": {
+							"property": "home",
 							"date": "2026-12-20",
 							"trees": [
 								"a"
@@ -2101,6 +2293,7 @@
 						"data": {
 							"title": "Water",
 							"action": "Other",
+							"property": "",
 							"trees": [
 								"a"
 							],
@@ -2142,6 +2335,7 @@
 					"key": "j1",
 					"title": "Water",
 					"date": "2026-12-30",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -2159,7 +2353,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -2175,6 +2370,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2026-12-23",
 							"trees": [
 								"a"
@@ -2192,6 +2388,7 @@
 						"data": {
 							"title": "Water",
 							"action": "Other",
+							"property": "",
 							"trees": [
 								"a"
 							],
@@ -2233,6 +2430,7 @@
 					"key": "j1",
 					"title": "Water",
 					"date": "2027-01-02",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -2250,7 +2448,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -2266,6 +2465,7 @@
 					{
 						"id": "e1",
 						"data": {
+							"property": "home",
 							"date": "2026-12-23",
 							"trees": [
 								"a"
@@ -2279,6 +2479,7 @@
 					{
 						"id": "e2",
 						"data": {
+							"property": "home",
 							"date": "2027-01-03",
 							"trees": [
 								"a"
@@ -2296,6 +2497,7 @@
 						"data": {
 							"title": "Water",
 							"action": "Other",
+							"property": "",
 							"trees": [
 								"a"
 							],
@@ -2337,6 +2539,7 @@
 					"key": "j1",
 					"title": "Water",
 					"date": "2027-01-06",
+					"property": "home",
 					"trees": [
 						"a"
 					],
@@ -2354,7 +2557,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -2368,7 +2572,8 @@
 					{
 						"id": "b",
 						"data": {
-							"treeId": "T02",
+							"property": "home",
+							"treeId": "Coconut 2",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -2387,6 +2592,7 @@
 						"data": {
 							"title": "Measure",
 							"action": "Measured",
+							"property": "",
 							"trees": [
 								"a",
 								"b"
@@ -2405,6 +2611,7 @@
 						"data": {
 							"title": "Water",
 							"action": "Other",
+							"property": "",
 							"trees": [
 								"a"
 							],
@@ -2443,6 +2650,7 @@
 					"key": "j1",
 					"title": "Measure",
 					"date": "2026-12-20",
+					"property": "home",
 					"trees": [
 						"b"
 					],
@@ -2460,7 +2668,8 @@
 					{
 						"id": "a",
 						"data": {
-							"treeId": "T01",
+							"property": "home",
+							"treeId": "Coconut 1",
 							"kind": "Coconut",
 							"type": "",
 							"boughtDate": "",
@@ -2479,6 +2688,7 @@
 						"data": {
 							"title": "Compost",
 							"action": "Fertilizer",
+							"property": "",
 							"trees": [
 								"a"
 							],
@@ -2517,10 +2727,115 @@
 					"key": "j1",
 					"title": "Compost",
 					"date": "2026-12-31",
+					"property": "home",
 					"trees": [
 						"a"
 					],
 					"fertilizer": true,
+					"material": "",
+					"amount": 0
+				}
+			]
+		},
+		{
+			"name": "a job is where its trees are now, or where it says when it has none",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"property": "hill",
+							"treeId": "Coconut 1",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [
+					{
+						"id": "j1",
+						"data": {
+							"title": "Water",
+							"action": "Watering",
+							"property": "",
+							"trees": [
+								"a"
+							],
+							"date": "2026-12-24",
+							"after": "",
+							"every": null,
+							"note": ""
+						}
+					},
+					{
+						"id": "j2",
+						"data": {
+							"title": "Mend the fence",
+							"action": "Watering",
+							"property": "home",
+							"trees": [],
+							"date": "2026-12-25",
+							"after": "",
+							"every": null,
+							"note": ""
+						}
+					},
+					{
+						"id": "j3",
+						"data": {
+							"title": "Ask the officer",
+							"action": "Watering",
+							"property": "",
+							"trees": [],
+							"date": "2026-12-26",
+							"after": "",
+							"every": null,
+							"note": ""
+						}
+					}
+				],
+				"plan": [],
+				"postponements": [],
+				"materials": []
+			},
+			"jobs": [
+				{
+					"key": "j1",
+					"title": "Water",
+					"date": "2026-12-24",
+					"property": "hill",
+					"trees": [
+						"a"
+					],
+					"fertilizer": false,
+					"material": "",
+					"amount": 0
+				},
+				{
+					"key": "j2",
+					"title": "Mend the fence",
+					"date": "2026-12-25",
+					"property": "home",
+					"trees": [],
+					"fertilizer": false,
+					"material": "",
+					"amount": 0
+				},
+				{
+					"key": "j3",
+					"title": "Ask the officer",
+					"date": "2026-12-26",
+					"property": "",
+					"trees": [],
+					"fertilizer": false,
 					"material": "",
 					"amount": 0
 				}

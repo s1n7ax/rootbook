@@ -52,7 +52,7 @@ Any other reverse proxy works too. It must send the `X-Forwarded-Proto: https` h
 1. Open the HTTPS address and sign in.
 2. Add the app to the home screen. On an iPhone, tap Share and then "Add to Home Screen". It needs iOS 16.4 or later, and reminders only work in the app that you open from the home screen.
 3. Under More, Settings, turn on the reminders and send a test notification. Do this on every device that should get them.
-4. In the same place, set the garden's location, so that Rootbook can ask for the rain forecast. The location is rounded to about 1 km before it is sent to [Open-Meteo](https://open-meteo.com/).
+4. Under More, Properties, set the location of each property, so that Rootbook can ask for its rain forecast. The location is rounded to about 1 km before it is sent to [Open-Meteo](https://open-meteo.com/).
 
 If you have an export file, load it under More, Settings, Export file.
 
@@ -61,6 +61,10 @@ If you have an export file, load it under More, Settings, Export file.
 "Download export file" under More, Settings gives one file with every record and every photo. Loading it into an empty Rootbook brings everything back.
 
 To back up the folder instead, stop the container first, and copy all of `/data`. It also holds the keys that the reminders are signed with. An export file does not hold them, so after moving to a new folder, turn the reminders on again on each device.
+
+## Updates
+
+Start the container with the newer image. Rootbook brings its records up to date when it starts, all of them or none. An older version cannot use them after that, so download an export file before you update. A newer Rootbook also loads the export files of older ones.
 
 ## Other settings
 

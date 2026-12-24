@@ -24,9 +24,17 @@
 			.sort((a, b) => newestFirst(a.data, b.data))
 			.map((e) => ({ id: e.id, date: e.data.date, ...e.data.measures![id]! })),
 	);
+	const earlier = $derived(
+		(tree?.former ?? []).map((f) => {
+			const elsewhere = f.property !== tree?.property && app.propertyName(f.property);
+			return elsewhere ? `${f.treeId} (${elsewhere})` : f.treeId;
+		}),
+	);
 	const details = $derived(
 		tree
 			? [
+					['Property', app.several && app.propertyName(tree.property)],
+					['Earlier ID', earlier.join(', ')],
 					['Kind', tree.kind],
 					['Status', tree.status],
 					['Type', tree.type],

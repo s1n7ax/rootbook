@@ -3,6 +3,7 @@
 
 import { type Collection, type Data, emptyGarden, type Garden, type Op } from './model.ts';
 import type { Rain } from './due.ts';
+import { newProperty, upgrader } from './upgrade.ts';
 
 export type StoredRecord = { collection: Collection; id: string; data: Data[Collection] };
 
@@ -17,13 +18,18 @@ export type Queued = {
 
 export type StoredPhoto = { id: string; bytes: ArrayBuffer; type: string };
 
+/** The forecast for each property that has one, by its id. */
+export type Forecasts = Record<string, { fetchedAt: string; days: Rain[] }>;
+
 type Meta = {
 	/** Whether this device has signed in and not signed out since. */
 	signedIn: boolean;
 	/** Which server database the copy is of, and up to where it is complete. */
 	database: string;
 	since: number;
-	forecast: { fetchedAt: string; days: Rain[] | null };
+	forecasts: Forecasts;
+	/** The property that the lists show, or empty for all of them. */
+	property: string;
 };
 
 const stores = ['records', 'queue', 'photos', 'meta'] as const;
@@ -32,8 +38,10 @@ let opened: Promise<IDBDatabase> | undefined;
 
 function open(): Promise<IDBDatabase> {
 	opened ??= new Promise((resolve, reject) => {
-		const req = indexedDB.open('rootbook', 1);
-		req.onupgradeneeded = () => {
+		const req = indexedDB.open('rootbook', 2);
+		req.onupgradeneeded = ({ oldVersion }) => {
+			// A failure aborts the transaction, and the device keeps what it had.
+			if (oldVersion === 1) return void upgrade(req.transaction!);
 			const db = req.result;
 			db.createObjectStore('records', { keyPath: ['collection', 'id'] });
 			db.createObjectStore('queue', { keyPath: 'n', autoIncrement: true });
@@ -42,6 +50,11 @@ function open(): Promise<IDBDatabase> {
 		};
 		req.onsuccess = () => {
 			req.result.onclose = () => (opened = undefined);
+			// Another window of a newer version waits until this one lets go.
+			req.result.onversionchange = () => {
+				req.result.close();
+				opened = undefined;
+			};
 			resolve(req.result);
 		};
 		req.onerror = () => {
@@ -50,6 +63,33 @@ function open(): Promise<IDBDatabase> {
 		};
 	});
 	return opened;
+}
+
+/**
+ * Brings a copy from before there were properties up to date, with the changes that
+ * wait. The next sync loads everything again, and the server judges every change
+ * again, because an old page may have sent some in their old shape.
+ */
+async function upgrade(tx: IDBTransaction): Promise<void> {
+	try {
+		const records = tx.objectStore('records');
+		const old: StoredRecord[] = await done(records.getAll());
+		const upgrade = upgrader(old);
+		if (old.length > 0 && !old.some((r) => r.collection === 'properties'))
+			records.put({ collection: 'properties', ...newProperty });
+		for (const r of old.flatMap(upgrade)) records.put(r);
+		const queue = tx.objectStore('queue');
+		for (const { refused: _, ...change } of (await done(queue.getAll())) as Queued[])
+			queue.put({
+				...change,
+				ops: change.ops.flatMap((op): Op[] => (op.delete ? [op] : upgrade(op as StoredRecord))),
+			});
+		tx.objectStore('meta').delete('forecast');
+		setMeta(tx, 'database', '');
+	} catch (err) {
+		console.error('the copy on this device was not brought up to date', err);
+		tx.abort();
+	}
 }
 
 /** Waits for one request. */
@@ -139,6 +179,7 @@ const children: Partial<Record<Collection, [Collection, string][]>> = {
 		['counts', 'material'],
 		['postponements', 'material'],
 	],
+	properties: [['counts', 'property']],
 };
 
 async function apply(tx: IDBTransaction, op: Op): Promise<void> {

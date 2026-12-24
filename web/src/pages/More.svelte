@@ -12,8 +12,13 @@
 			title: 'Fertilizer plan',
 			now: app.garden.plan.length === 0 ? 'Empty, needs filling in' : `${app.garden.plan.length} rows`,
 		},
+		{
+			href: '/properties',
+			title: 'Properties',
+			now: app.several ? app.properties.map((p) => p.data.name).join(', ') : 'Location, or add another one',
+		},
 		{ href: '/contacts', title: 'Contacts', now: `${app.garden.contacts.length} contacts` },
-		{ href: '/settings', title: 'Settings', now: 'Reminders, garden, export file' },
+		{ href: '/settings', title: 'Settings', now: 'Reminders, rain, export file' },
 	]);
 </script>
 

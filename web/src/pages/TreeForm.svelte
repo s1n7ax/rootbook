@@ -1,16 +1,24 @@
 <script lang="ts">
 	import Choices from '../components/Choices.svelte';
 	import Form, { InputError } from '../components/Form.svelte';
-	import { app, nextTreeId, usedTreeIds } from '../lib/app.svelte.ts';
-	import { newId, put, type Status, statuses } from '../lib/model.ts';
+	import PropertyField from '../components/PropertyField.svelte';
+	import { app } from '../lib/app.svelte.ts';
+	import { type Former, newId, put, type Status, statuses } from '../lib/model.ts';
+	import { isTaken, splitJobs, suggestTreeId } from '../lib/trees.ts';
 	import NotFound from './NotFound.svelte';
 
 	let { id }: { id: string } = $props();
 	// svelte-ignore state_referenced_locally
 	const old = app.find('trees', id);
 
-	let treeId = $state(old?.treeId ?? nextTreeId(app.garden.trees));
-	let kind = $state(old?.kind ?? app.trees.at(-1)?.data.kind ?? 'Coconut');
+	let property = $state(app.propertyFor(old?.property));
+	let kind = $state(
+		old?.kind ?? app.trees.findLast((t) => app.shows(t.data.property))?.data.kind ?? 'Coconut',
+	);
+	// The ID follows the kind and the property until the owner types another one.
+	let typedId = $state<string>();
+	const treeId = $derived(typedId ?? suggestTreeId(app.garden.trees, id, property, kind));
+	const moved = $derived(old !== undefined && property !== old.property);
 	let type = $state(old?.type ?? '');
 	let boughtDate = $state(old?.boughtDate ?? '');
 	let source = $state(old?.source ?? '');
@@ -20,14 +28,21 @@
 	let notes = $state(old?.notes ?? '');
 
 	async function save() {
-		const wanted = treeId.trim().toUpperCase();
-		if (usedTreeIds(app.garden.trees.filter((t) => t.id !== id)).includes(wanted))
-			throw new InputError(`${wanted} is already used, and an ID is never used twice. Choose another one.`);
-		const formerIds = [...new Set([...(old?.formerIds ?? []), ...(old ? [old.treeId] : [])])];
+		const wanted = treeId.trim().replace(/\s+/g, ' ');
+		if (isTaken(app.garden.trees, id, property, wanted)) {
+			const where = app.several ? ` in ${app.propertyName(property)}` : '';
+			throw new InputError(
+				`${wanted} is already used${where}, and an ID is never used twice. Choose another one.`,
+			);
+		}
+		const former: Former[] = [...(old?.former ?? [])];
+		if (old && (moved || wanted !== old.treeId)) former.push({ property: old.property, treeId: old.treeId });
 		await app.save([
+			...(moved ? splitJobs(app.garden.jobs, app.jobs, id) : []),
 			put('trees', old ? id : newId(), {
+				property,
 				treeId: wanted,
-				formerIds: formerIds.filter((f) => f !== wanted),
+				former: former.filter((f) => f.property !== property || f.treeId !== wanted),
 				kind: kind.trim(),
 				type: type.trim(),
 				boughtDate,
@@ -45,10 +60,26 @@
 	<NotFound />
 {:else}
 	<Form title={old ? `Edit ${old.treeId}` : 'Add tree'} back={old ? `/trees/${id}` : '/trees'} {save}>
+		<PropertyField bind:value={property} />
+		{#if moved}
+			<p class="soft">
+				Its history, photos and jobs go with it.
+				{#if old && isTaken(app.garden.trees, id, property, old.treeId)}
+					{old.treeId} was already used there, so it needs another ID.
+				{/if}
+			</p>
+		{/if}
+		<label class="field">Kind <input bind:value={kind} list="kinds" required maxlength="100" /></label>
 		<div class="pair">
 			<label class="field">
 				Tree ID
-				<input bind:value={treeId} required maxlength="20" autocapitalize="characters" autocomplete="off" />
+				<input
+					bind:value={() => treeId, (v) => (typedId = v)}
+					required
+					maxlength="120"
+					autocapitalize="sentences"
+					autocomplete="off"
+				/>
 			</label>
 			<label class="field">
 				Status
@@ -60,7 +91,6 @@
 		{#if status === 'dead'}
 			<p class="soft">A dead tree keeps its history, and its jobs stop.</p>
 		{/if}
-		<label class="field">Kind <input bind:value={kind} list="kinds" required maxlength="100" /></label>
 		<label class="field">Type <input bind:value={type} list="types" maxlength="200" /></label>
 		<div class="pair">
 			<label class="field">Bought on <input type="date" bind:value={boughtDate} /></label>

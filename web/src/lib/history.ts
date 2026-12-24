@@ -1,9 +1,17 @@
 import type { Garden, Item, Purchase, Entry } from './model.ts';
 
+type Line<K, T> = {
+	kind: K;
+	id: string;
+	date: string;
+	createdAt: string;
+	/** Empty when it is for no property or for all, and when only its trees say where they are now. */
+	property: string;
+	trees: string[];
+	data: T;
+};
 /** One line of the event log. A purchase is one by itself, as Bought. */
-export type LogLine =
-	| { kind: 'entry'; id: string; date: string; createdAt: string; trees: string[]; data: Entry }
-	| { kind: 'purchase'; id: string; date: string; createdAt: string; trees: string[]; data: Purchase };
+export type LogLine = Line<'entry', Entry> | Line<'purchase', Purchase>;
 
 type Dated = { date: string; createdAt: string };
 
@@ -15,11 +23,16 @@ export function newestFirst(a: Dated, b: Dated): number {
 
 /** Returns the event log, the newest line first. */
 export function eventLog(g: Pick<Garden, 'entries' | 'purchases'>): LogLine[] {
-	const line = <K, T extends Dated & { trees: string[] }>(kind: K, { id, data }: Item<T>) => ({
+	const line = <K, T extends Dated & { property: string; trees: string[] }>(
+		kind: K,
+		{ id, data }: Item<T>,
+	): Line<K, T> => ({
 		kind,
 		id,
 		date: data.date,
 		createdAt: data.createdAt,
+		// The history of a tree goes with it when it is moved.
+		property: kind === 'entry' && data.trees.length > 0 ? '' : data.property,
 		trees: data.trees,
 		data,
 	});

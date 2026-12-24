@@ -4,6 +4,7 @@
 	import NumberField from '../components/NumberField.svelte';
 	import PhotoPicker from '../components/PhotoPicker.svelte';
 	import PhotoStrip from '../components/PhotoStrip.svelte';
+	import PropertyField from '../components/PropertyField.svelte';
 	import TreePicker from '../components/TreePicker.svelte';
 	import { app } from '../lib/app.svelte.ts';
 	import { type Action, actions, type Entry, type Measure, newId, put, remove } from '../lib/model.ts';
@@ -26,6 +27,14 @@
 			(job ? 'Fertilizer' : asked && actions.includes(asked) ? asked : 'Watering'),
 	);
 	let trees = $state(old?.trees ?? job?.trees ?? router.query.getAll('tree'));
+	// Only an entry for a job without trees may be for no property.
+	const treeless = old ? old.trees.length === 0 : job?.trees.length === 0;
+	// svelte-ignore state_referenced_locally
+	let property = $state(
+		treeless
+			? ((old ?? job)?.property ?? '')
+			: app.propertyFor(old?.property ?? job?.property ?? app.propertyOf(trees[0])),
+	);
 	let details = $state(old?.details ?? ownJob?.title ?? '');
 	let how = $state(old?.how ?? '');
 	let uses = $state<TypedUse[]>(
@@ -41,6 +50,11 @@
 		for (const tree of trees) measures[tree] ??= { heightCm: null, leaves: null };
 	});
 
+	/** An entry is for the trees of one property. */
+	function changeProperty() {
+		trees = trees.filter((t) => app.propertyOf(t) === property);
+	}
+
 	async function save() {
 		const finishes = old?.job ?? (ownJob ? job?.key : undefined);
 		if (trees.length === 0 && !finishes) throw new InputError('Choose at least one tree.');
@@ -49,6 +63,7 @@
 		const createdAt = new Date().toISOString();
 		const entry: Entry = {
 			date,
+			property: trees.length > 0 ? app.propertyFor(property) : property,
 			trees: [...trees],
 			action,
 			details: details.trim(),
@@ -105,7 +120,8 @@
 				<a href="/purchases/new">Add a purchase instead</a>
 			</p>
 		{/if}
-		<TreePicker bind:selected={trees} />
+		<PropertyField bind:value={property} none={treeless ? 'No property' : ''} onchange={changeProperty} />
+		{#if property || !app.several}<TreePicker bind:selected={trees} {property} />{/if}
 
 		{#if action === 'Measured'}
 			{#each app.trees.filter((t) => trees.includes(t.id)) as tree (tree.id)}

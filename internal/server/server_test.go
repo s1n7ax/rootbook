@@ -1,6 +1,7 @@
 package server
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
 	"crypto/ecdh"
@@ -11,6 +12,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -112,10 +114,16 @@ func put(change string, c model.Collection, id string, data any) model.Change {
 	return model.Change{ID: change, Ops: []model.Op{{Collection: c, ID: id, Data: raw}}}
 }
 
-func tree(id string) model.Tree { return model.Tree{TreeID: id, Kind: "Coconut", Status: "planted"} }
+func tree(id string) model.Tree {
+	return model.Tree{Property: model.FirstProperty, TreeID: id, Kind: "Coconut", Status: "planted"}
+}
 
 func entry(trees ...string) model.Entry {
-	return model.Entry{Date: "2026-09-08", Trees: trees, Action: "Other", CreatedAt: "2026-09-08T08:00:00Z"}
+	return model.Entry{Date: "2026-09-08", Property: model.FirstProperty, Trees: trees, Action: "Other", CreatedAt: "2026-09-08T08:00:00Z"}
+}
+
+func remove(change string, c model.Collection, id string) model.Change {
+	return model.Change{ID: change, Ops: []model.Op{{Collection: c, ID: id, Delete: true}}}
 }
 
 func (r *rig) mustSync(changes ...model.Change) syncAnswer {
@@ -254,22 +262,76 @@ func TestAnotherSiteCannotUseTheSession(t *testing.T) {
 func TestTreeIDs(t *testing.T) {
 	r := start(t, t.TempDir(), password, nil)
 	r.signIn()
-	r.mustSync(put("c1", model.Trees, "a", tree("P01")))
-	r.refused(put("c2", model.Trees, "b", tree(" p01 ")), "P01 is already used")
+	r.mustSync(put("c1", model.Trees, "a", tree("Coconut 1")))
+	r.refused(put("c2", model.Trees, "b", tree(" coconut  1 ")), "coconut 1 is already used")
 	// Correcting an ID keeps the old one taken, also for the server alone.
-	r.mustSync(put("c3", model.Trees, "a", tree("P02")))
-	r.refused(put("c4", model.Trees, "b", tree("P01")), "P01 is already used")
-	r.mustSync(put("c5", model.Trees, "a", tree("P01")))
-	r.refused(put("c6", model.Trees, "b", tree("P02")), "P02 is already used")
-	r.refused(model.Change{ID: "c7", Ops: []model.Op{{Collection: model.Trees, ID: "a", Delete: true}}}, "cannot be deleted")
+	r.mustSync(put("c3", model.Trees, "a", tree("Coconut 2")))
+	r.refused(put("c4", model.Trees, "b", tree("Coconut 1")), "Coconut 1 is already used")
+	r.mustSync(put("c5", model.Trees, "a", tree("Coconut 1")))
+	r.refused(put("c6", model.Trees, "b", tree("Coconut 2")), "Coconut 2 is already used")
+	r.refused(remove("c7", model.Trees, "a"), "cannot be deleted")
 	// A refused change can be sent again after it was corrected.
-	r.mustSync(put("c2", model.Trees, "b", tree("P03")))
+	r.mustSync(put("c2", model.Trees, "b", tree("Coconut 3")))
+}
+
+func TestEachPropertyHasItsOwnTreeIDs(t *testing.T) {
+	r := start(t, t.TempDir(), password, nil)
+	r.signIn()
+	in := func(property, id string) model.Tree {
+		x := tree(id)
+		x.Property = property
+		return x
+	}
+	r.refused(put("c0", model.Trees, "a", in("", "Coconut 1")), "in which property")
+	r.refused(put("c0", model.Trees, "a", in("hill", "Coconut 1")), "not there any more")
+	r.mustSync(
+		put("c1", model.Properties, "hill", model.Property{Name: "Hill"}),
+		put("c2", model.Trees, "a", tree("Coconut 1")),
+		put("c3", model.Trees, "b", in("hill", "Coconut 1")),
+	)
+	// Moving a tree needs an ID that is free there, and leaves its old one taken.
+	r.refused(put("c4", model.Trees, "a", in("hill", "Coconut 1")), "Coconut 1 is already used")
+	r.mustSync(put("c5", model.Trees, "a", in("hill", "Coconut 2")))
+	r.refused(put("c6", model.Trees, "c", tree("Coconut 1")), "Coconut 1 is already used")
+	trees, err := store.List[model.Tree](t.Context(), r.store, model.Trees)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, x := range trees {
+		if x.ID == "a" && (len(x.Data.Former) != 1 || x.Data.Former[0] != model.Former{Property: "first", TreeID: "Coconut 1"}) {
+			t.Errorf("the moved tree's earlier IDs are %v", x.Data.Former)
+		}
+	}
+}
+
+func TestPropertyInUseStays(t *testing.T) {
+	r := start(t, t.TempDir(), password, nil)
+	r.signIn()
+	r.refused(remove("c1", model.Properties, model.FirstProperty), "the only property")
+	bought := model.Purchase{Item: "Compost", Category: "Other", KeptAt: "hill", CreatedAt: "2026-09-08T08:00:00Z"}
+	job := model.Job{Title: "Mend the fence", Action: "Other", Property: "hill"}
+	r.mustSync(
+		put("c2", model.Properties, "hill", model.Property{Name: "Hill"}),
+		put("c3", model.Purchases, "p", bought),
+		put("c4", model.Jobs, "j", job),
+		put("c5", model.Materials, "m", model.Material{Name: "Compost", Unit: "g", Separate: true}),
+		put("c6", model.Counts, "n", model.Count{Material: "m", Property: "hill", Date: "2026-09-08", CreatedAt: "2026-09-08T08:00:00Z"}),
+	)
+	r.refused(remove("c7", model.Properties, "hill"), "still belongs")
+	r.mustSync(remove("c8", model.Purchases, "p"))
+	r.refused(remove("c9", model.Properties, "hill"), "still belongs")
+	r.mustSync(remove("c10", model.Jobs, "j"), remove("c11", model.Properties, "hill"))
+	for _, x := range r.sync(0).Records {
+		if x.Collection == model.Counts && !x.Deleted {
+			t.Error("the count at the property stayed behind")
+		}
+	}
 }
 
 func TestChangesApplyOnceAndTogether(t *testing.T) {
 	r := start(t, t.TempDir(), password, nil)
 	r.signIn()
-	a := r.mustSync(put("c1", model.Trees, "a", tree("P01")), put("c2", model.Entries, "e", entry("a")))
+	a := r.mustSync(put("c1", model.Trees, "a", tree("Coconut 1")), put("c2", model.Entries, "e", entry("a")))
 	changed := entry("a")
 	changed.Details = "corrected"
 	r.mustSync(put("c3", model.Entries, "e", changed))
@@ -278,7 +340,7 @@ func TestChangesApplyOnceAndTogether(t *testing.T) {
 	if len(b.Records) != 1 || !strings.Contains(string(b.Records[0].Data), "corrected") {
 		t.Fatalf("got %+v, want only the corrected entry", b.Records)
 	}
-	half := put("c4", model.Trees, "b", tree("P02"))
+	half := put("c4", model.Trees, "b", tree("Coconut 2"))
 	half.Ops = append(half.Ops, put("", model.Entries, "e2", entry("nobody")).Ops...)
 	r.refused(half, "not there any more")
 	if c := r.sync(b.Seq); len(c.Records) != 0 {
@@ -295,7 +357,7 @@ func TestPhotosFollowTheirEntry(t *testing.T) {
 	r := start(t, t.TempDir(), password, nil)
 	r.signIn()
 	photo := model.Photo{Date: "2026-09-08", Entry: "e", CreatedAt: "2026-09-08T08:00:00Z"}
-	r.mustSync(put("c1", model.Trees, "a", tree("P01")), put("c2", model.Entries, "e", entry("a")))
+	r.mustSync(put("c1", model.Trees, "a", tree("Coconut 1")), put("c2", model.Entries, "e", entry("a")))
 	r.refused(put("c3", model.Photos, "p", photo), "picture")
 	r.want(http.StatusUnprocessableEntity, "PUT", "/api/photos/p", []byte("<script>"))
 	r.want(http.StatusNoContent, "PUT", "/api/photos/p", picture)
@@ -350,10 +412,7 @@ func TestMaterialInUseStays(t *testing.T) {
 	material := model.Material{Name: "Compost", Unit: "g", Fertilizer: true}
 	used := entry("a")
 	used.Action, used.Uses = model.ActionFertilizer, []model.Use{{Material: "m"}}
-	r.mustSync(put("c1", model.Trees, "a", tree("P01")), put("c2", model.Materials, "m", material), put("c3", model.Entries, "e", used))
-	remove := func(change string, c model.Collection, id string) model.Change {
-		return model.Change{ID: change, Ops: []model.Op{{Collection: c, ID: id, Delete: true}}}
-	}
+	r.mustSync(put("c1", model.Trees, "a", tree("Coconut 1")), put("c2", model.Materials, "m", material), put("c3", model.Entries, "e", used))
 	r.refused(remove("c4", model.Materials, "m"), "cannot be deleted")
 	r.mustSync(remove("c5", model.Entries, "e"), remove("c6", model.Materials, "m"))
 }
@@ -363,8 +422,8 @@ func TestExportLoadsIntoAnEmptyApp(t *testing.T) {
 	r.signIn()
 	r.want(http.StatusNoContent, "PUT", "/api/photos/p", picture)
 	r.mustSync(
-		put("c1", model.Trees, "a", tree("P02")),
-		put("c2", model.Trees, "a", tree("P01")),
+		put("c1", model.Trees, "a", tree("Coconut 2")),
+		put("c2", model.Trees, "a", tree("Coconut 1")),
 		put("c3", model.Entries, "e", entry("a")),
 		put("c4", model.Photos, "p", model.Photo{Date: "2026-09-08", Tree: "a", CreatedAt: "2026-09-08T08:00:00Z"}),
 		put("c5", model.Contacts, "gone", model.Contact{Name: "Nobody"}),
@@ -376,7 +435,7 @@ func TestExportLoadsIntoAnEmptyApp(t *testing.T) {
 	empty.signIn()
 	empty.want(http.StatusUnprocessableEntity, "POST", "/api/import", []byte("not an export"))
 	for range 2 { // loading it twice changes nothing
-		if got := string(empty.want(http.StatusOK, "POST", "/api/import", file)); !strings.Contains(got, `"records":3`) {
+		if got := string(empty.want(http.StatusOK, "POST", "/api/import", file)); !strings.Contains(got, `"records":4`) {
 			t.Fatalf("got %s", got)
 		}
 	}
@@ -390,8 +449,8 @@ func TestExportLoadsIntoAnEmptyApp(t *testing.T) {
 		return m
 	}
 	before, after := plain(r), plain(empty)
-	if len(before) != 3 || len(after) != 3 {
-		t.Fatalf("got %d and %d records, want 3", len(before), len(after))
+	if len(before) != 4 || len(after) != 4 {
+		t.Fatalf("got %d and %d records, want 4", len(before), len(after))
 	}
 	for k, v := range before {
 		if after[k] != v {
@@ -405,12 +464,74 @@ func TestExportLoadsIntoAnEmptyApp(t *testing.T) {
 	// A file that clashes with what is there changes nothing at all.
 	clash := start(t, t.TempDir(), password, nil)
 	clash.signIn()
-	a := clash.mustSync(put("c1", model.Trees, "other", tree("P01")))
+	a := clash.mustSync(put("c1", model.Trees, "other", tree("Coconut 1")))
 	clash.want(http.StatusUnprocessableEntity, "POST", "/api/import", file)
 	if got := clash.sync(a.Seq); len(got.Records) != 0 {
 		t.Errorf("a refused file left %+v", got.Records)
 	}
 	clash.want(http.StatusNotFound, "GET", "/api/photos/p", nil)
+}
+
+func TestAFileFromBeforePropertiesLoads(t *testing.T) {
+	raw, err := os.ReadFile("../../testdata/upgrade-case.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var c struct{ Before []model.Record }
+	if err := json.Unmarshal(raw, &c); err != nil {
+		t.Fatal(err)
+	}
+	file := func(version int) []byte {
+		var out bytes.Buffer
+		z := zip.NewWriter(&out)
+		w, _ := z.Create("rootbook.json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"format": "rootbook", "version": version, "records": c.Before})
+		z.Close()
+		return out.Bytes()
+	}
+	r := start(t, t.TempDir(), password, nil)
+	r.signIn()
+	r.want(http.StatusUnprocessableEntity, "POST", "/api/import", file(3)) // from a newer version
+	r.want(http.StatusOK, "POST", "/api/import", file(1))
+	trees, err := store.List[model.Tree](t.Context(), r.store, model.Trees)
+	if err != nil || len(trees) != 4 {
+		t.Fatalf("got %d trees (%v), want 4", len(trees), err)
+	}
+	for _, x := range trees {
+		if want := (model.Former{Property: "first", TreeID: "P01"}); x.ID == "t1" && (x.Data.TreeID != "Coconut 1" || x.Data.Former[0] != want) {
+			t.Errorf("P01 became %+v", x.Data)
+		}
+	}
+}
+
+// A new app has a property of its own. It must not stay next to those of a file.
+func TestAFileReplacesTheUnusedProperty(t *testing.T) {
+	r := start(t, t.TempDir(), password, nil)
+	r.signIn()
+	r.mustSync(put("c1", model.Properties, "hill", model.Property{Name: "Hill"}), remove("c2", model.Properties, model.FirstProperty))
+	file := r.want(http.StatusOK, "GET", "/api/export", nil)
+	names := func(r *rig) string {
+		var all []string
+		for _, x := range r.sync(0).Records {
+			if x.Collection == model.Properties && !x.Deleted {
+				all = append(all, x.ID)
+			}
+		}
+		return strings.Join(all, " ")
+	}
+	empty := start(t, t.TempDir(), password, nil)
+	empty.signIn()
+	empty.want(http.StatusOK, "POST", "/api/import", file)
+	if got := names(empty); got != "hill" {
+		t.Errorf("an empty app has the properties %q, want only the file's", got)
+	}
+	used := start(t, t.TempDir(), password, nil)
+	used.signIn()
+	used.mustSync(put("c1", model.Trees, "a", tree("Coconut 1")))
+	used.want(http.StatusOK, "POST", "/api/import", file)
+	if got := names(used); got != "first hill" {
+		t.Errorf("an app with a tree has the properties %q, want its own too", got)
+	}
 }
 
 func TestReminderReachesASubscribedDevice(t *testing.T) {

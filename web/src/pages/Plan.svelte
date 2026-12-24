@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Page from '../components/Page.svelte';
+	import TreeTags from '../components/TreeTags.svelte';
 	import { showAmount } from '../lib/amounts.ts';
 	import { app } from '../lib/app.svelte.ts';
 	import { showInterval } from '../lib/dates.ts';
@@ -43,9 +44,8 @@
 			{/each}
 		</ul>
 		{#if unplanted.length > 0}
-			<p class="soft">
-				No fertilizer job for {unplanted.map((t) => t.data.treeId).join(', ')}: there is no planted date.
-			</p>
+			<p class="soft">No fertilizer job for these trees, because they have no planted date:</p>
+			<TreeTags ids={unplanted.map((t) => t.id)} />
 		{/if}
 	{:else}
 		<p>

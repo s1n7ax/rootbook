@@ -11,13 +11,13 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35em;
+		max-width: 100%;
 		padding: 0.12em 0.55em 0.12em 0.95em;
 		background: var(--tag);
 		color: var(--ink);
 		font-size: 0.92rem;
 		font-weight: 750;
 		letter-spacing: 0.01em;
-		white-space: nowrap;
 		clip-path: polygon(0.62em 0, 100% 0, 100% 100%, 0.62em 100%, 0 50%);
 	}
 

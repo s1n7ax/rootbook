@@ -56,6 +56,8 @@ func Parse(c Collection, id string, data []byte) (json.RawMessage, []Ref, error)
 	}
 	var v validator
 	switch c {
+	case Properties:
+		v = &Property{}
 	case Trees:
 		v = &Tree{}
 	case Entries:
@@ -145,12 +147,23 @@ func (c *check) every(i Interval) {
 	c.that(i.N >= 1 && i.N <= 1000, "The repeat must be between 1 and 1000.")
 }
 
+func (p *Property) validate() error {
+	var c check
+	c.title("The name", p.Name, true)
+	c.that((p.Latitude == nil) == (p.Longitude == nil), "The location needs both numbers.")
+	c.that(p.Latitude == nil || math.Abs(*p.Latitude) <= 90, "The latitude must be between -90 and 90.")
+	c.that(p.Longitude == nil || math.Abs(*p.Longitude) <= 180, "The longitude must be between -180 and 180.")
+	return c.err
+}
+
+func (p *Property) refs() []Ref { return nil }
+
 func (t *Tree) validate() error {
 	var c check
-	t.TreeID = strings.ToUpper(strings.TrimSpace(t.TreeID))
+	t.TreeID = strings.Join(strings.Fields(t.TreeID), " ")
 	t.Kind = strings.TrimSpace(t.Kind)
-	c.that(t.TreeID != "", "The tree ID is missing.")
-	c.that(len(t.TreeID) <= 20, "The tree ID is too long.")
+	c.that(t.Property != "", "Say in which property the tree is.")
+	c.title("The tree ID", t.TreeID, true)
 	c.title("The kind", t.Kind, true)
 	c.title("The type", t.Type, false)
 	c.date("The bought date", t.BoughtDate, false)
@@ -162,13 +175,14 @@ func (t *Tree) validate() error {
 	return c.err
 }
 
-func (t *Tree) refs() []Ref { return nil }
+func (t *Tree) refs() []Ref { return []Ref{{Properties, t.Property}} }
 
 func (e *Entry) validate() error {
 	var c check
 	e.Trees = noNil(e.Trees)
 	c.date("The date", e.Date, true)
 	c.that(len(e.Trees) > 0 || e.Job != "", "Choose at least one tree.")
+	c.that(len(e.Trees) == 0 || e.Property != "", "Say in which property it was done.")
 	c.oneOf("The action", e.Action, actions)
 	c.text("The details", e.Details, false)
 	c.text("How it was applied", e.How, false)
@@ -187,7 +201,7 @@ func (e *Entry) validate() error {
 }
 
 func (e *Entry) refs() []Ref {
-	r := treeRefs(e.Trees)
+	r := append(treeRefs(e.Trees), propertyRefs(e.Property)...)
 	for _, u := range e.Uses {
 		r = append(r, Ref{Materials, u.Material})
 	}
@@ -201,6 +215,7 @@ func (j *Job) validate() error {
 	c.oneOf("The action", j.Action, actions)
 	c.date("The date", j.Date, false)
 	c.date("The last done date", j.After, false)
+	c.that(len(j.Trees) == 0 || j.Property == "", "A job for trees is where its trees are.")
 	if j.Every != nil {
 		c.every(*j.Every)
 		c.that(j.Date != "", "A repeating job needs a first date.")
@@ -209,7 +224,7 @@ func (j *Job) validate() error {
 	return c.err
 }
 
-func (j *Job) refs() []Ref { return treeRefs(j.Trees) }
+func (j *Job) refs() []Ref { return append(treeRefs(j.Trees), propertyRefs(j.Property)...) }
 
 func (p *PlanRow) validate() error {
 	var c check
@@ -254,7 +269,7 @@ func (p *Purchase) validate() error {
 }
 
 func (p *Purchase) refs() []Ref {
-	r := treeRefs(p.Trees)
+	r := append(treeRefs(p.Trees), propertyRefs(p.Property, p.KeptAt)...)
 	if p.Material != "" {
 		r = append(r, Ref{Materials, p.Material})
 	}
@@ -279,7 +294,7 @@ func (n *Count) validate() error {
 	return c.err
 }
 
-func (n *Count) refs() []Ref { return []Ref{{Materials, n.Material}} }
+func (n *Count) refs() []Ref { return append(propertyRefs(n.Property), Ref{Materials, n.Material}) }
 
 func (n *Contact) validate() error {
 	var c check
@@ -317,9 +332,6 @@ func (s *Settings) validate() error {
 	c.that(timePattern.MatchString(s.ReminderTime), "The reminder time is not a time.")
 	_, err := time.LoadLocation(s.TimeZone)
 	c.that(err == nil && s.TimeZone != "", "There is no time zone %q.", s.TimeZone)
-	c.that((s.Latitude == nil) == (s.Longitude == nil), "The garden's location needs both numbers.")
-	c.that(s.Latitude == nil || math.Abs(*s.Latitude) <= 90, "The latitude must be between -90 and 90.")
-	c.that(s.Longitude == nil || math.Abs(*s.Longitude) <= 180, "The longitude must be between -180 and 180.")
 	c.that(s.RainyMm > 0 && s.RainyMm <= 1000, "The rain for a rainy day must be above zero.")
 	return c.err
 }
@@ -330,6 +342,17 @@ func treeRefs(ids []string) []Ref {
 	r := make([]Ref, 0, len(ids))
 	for _, id := range ids {
 		r = append(r, Ref{Trees, id})
+	}
+	return r
+}
+
+// propertyRefs leaves out the empty ids, which stand for no property.
+func propertyRefs(ids ...string) []Ref {
+	var r []Ref
+	for _, id := range ids {
+		if id != "" {
+			r = append(r, Ref{Properties, id})
+		}
 	}
 	return r
 }

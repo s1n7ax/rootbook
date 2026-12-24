@@ -35,11 +35,11 @@ type cases struct {
 			Materials     item[model.Material]     `json:"materials"`
 		} `json:"garden"`
 		Jobs []struct {
-			Key, Title, Date string
-			Trees            []string
-			Fertilizer       bool
-			Material         string
-			Amount           float64
+			Key, Title, Date, Property string
+			Trees                      []string
+			Fertilizer                 bool
+			Material                   string
+			Amount                     float64
 		} `json:"jobs"`
 	} `json:"cases"`
 	Rain struct {
@@ -75,7 +75,7 @@ func TestSharedCases(t *testing.T) {
 				t.Fatalf("got %d jobs %+v, want %d", len(got), got, len(c.Jobs))
 			}
 			for i, w := range c.Jobs {
-				want := Job{w.Key, w.Title, w.Date, w.Trees, w.Fertilizer, w.Material, w.Amount}
+				want := Job{w.Key, w.Title, w.Date, w.Property, w.Trees, w.Fertilizer, w.Material, w.Amount}
 				if len(got[i].Trees) == 0 {
 					got[i].Trees = []string{}
 				}

@@ -37,7 +37,7 @@
 				</a>
 			</h3>
 			{#if waiting}<span class="waiting">Waiting to be sent</span>{/if}
-			{#if line.trees.length > 0}<TreeTags ids={line.trees} />{/if}
+			<TreeTags ids={line.trees} property={line.property} />
 		</div>
 		{#if line.kind === 'purchase'}
 			<p>{line.data.item}, <span class="number">{showMoney(line.data.totalCents)}</span></p>

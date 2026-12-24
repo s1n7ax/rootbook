@@ -21,10 +21,21 @@ export type Action = (typeof actions)[number];
 
 export type Unit = 'g' | 'ml' | 'ft' | 'm' | 'piece' | 'lot';
 
+/** A piece of land where trees stand. Its location is for the rain forecast. */
+export type Property = { name: string; latitude: number | null; longitude: number | null };
+
+/** The id of the property that every new database starts with. */
+export const firstProperty = 'first';
+
+/** An ID that a tree had, and the property it had it in. */
+export type Former = { property: string; treeId: string };
+
 export type Tree = {
+	property: string;
+	/** Its name in its property, such as "Coconut 1". */
 	treeId: string;
-	/** IDs this tree had before a correction. They stay taken. */
-	formerIds?: string[];
+	/** IDs this tree had before it was corrected or moved. They stay taken where it had them. */
+	former?: Former[];
 	kind: string;
 	type: string;
 	boughtDate: string;
@@ -41,6 +52,8 @@ export type Measure = { heightCm: number | null; leaves: number | null };
 
 export type Entry = {
 	date: string;
+	/** Where it was done, which stays so when a tree is moved later. Empty for a job of no property. */
+	property: string;
 	trees: string[];
 	action: Action;
 	details: string;
@@ -55,6 +68,8 @@ export type Entry = {
 export type Job = {
 	title: string;
 	action: Action;
+	/** Only for a job without trees; empty when that is for no property. */
+	property: string;
 	trees: string[];
 	date: string;
 	after: string;
@@ -74,6 +89,8 @@ export type PlanRow = {
 export type Postponement = { tree: string; material: string; date: string; after: string };
 
 export type Purchase = {
+	/** Empty when it is for all properties. */
+	property: string;
 	/** Empty when it is not known. */
 	date: string;
 	item: string;
@@ -88,11 +105,27 @@ export type Purchase = {
 	trees: string[];
 	material: string;
 	materialAmount: number | null;
+	/** The property where the material is, when that is kept separately at each. */
+	keptAt?: string;
 	createdAt: string;
 };
 
-export type Material = { name: string; unit: Unit; fertilizer: boolean; note: string };
-export type Count = { material: string; date: string; amount: number | null; createdAt: string };
+export type Material = {
+	name: string;
+	unit: Unit;
+	fertilizer: boolean;
+	/** Whether each property has its own, instead of one place for all of them. */
+	separate?: boolean;
+	note: string;
+};
+export type Count = {
+	material: string;
+	/** Where it was counted, for a material that is kept separately at each property. */
+	property?: string;
+	date: string;
+	amount: number | null;
+	createdAt: string;
+};
 export type Contact = { name: string; role: string; place: string; phone: string; note: string };
 
 export type Photo = {
@@ -107,8 +140,6 @@ export type Photo = {
 export type Settings = {
 	reminderTime: string;
 	timeZone: string;
-	latitude: number | null;
-	longitude: number | null;
 	rainyMm: number;
 };
 
@@ -116,12 +147,11 @@ export type Settings = {
 export const defaultSettings: Settings = {
 	reminderTime: '07:00',
 	timeZone: 'Asia/Colombo',
-	latitude: null,
-	longitude: null,
 	rainyMm: 5,
 };
 
 export type Data = {
+	properties: Property;
 	trees: Tree;
 	entries: Entry;
 	jobs: Job;
@@ -140,6 +170,7 @@ export type Garden = { [C in Collection]: Item<Data[C]>[] };
 
 export function emptyGarden(): Garden {
 	return {
+		properties: [],
 		trees: [],
 		entries: [],
 		jobs: [],

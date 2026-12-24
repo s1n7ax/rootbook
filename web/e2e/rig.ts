@@ -12,17 +12,18 @@ export const password = 'a made-up password';
 /** The built program with its own data folder, and a weather service that the test controls. */
 export class Rootbook {
 	url = '';
-	/** The rain the weather service answers with, or undefined while it is away. */
-	rain: { date: string; mm: number }[] | undefined;
+	/** The rain the weather service answers with at each latitude. It is away for any other one. */
+	rain: Record<string, { date: string; mm: number }[]> = {};
 	password = password;
 	#data = mkdtempSync(join(tmpdir(), 'rootbook-e2e-'));
 	#process: ChildProcess | undefined;
 	#port = 0;
-	#weather = createServer((_, res) => {
-		res.statusCode = this.rain ? 200 : 503;
+	#weather = createServer((req, res) => {
+		const rain = this.rain[new URL(req.url!, 'http://weather').searchParams.get('latitude')!];
+		res.statusCode = rain ? 200 : 503;
 		res.end(
 			JSON.stringify({
-				daily: { time: this.rain?.map((r) => r.date), precipitation_sum: this.rain?.map((r) => r.mm) },
+				daily: { time: rain?.map((r) => r.date), precipitation_sum: rain?.map((r) => r.mm) },
 			}),
 		);
 	});
@@ -86,14 +87,27 @@ export async function device(browser: Browser, rootbook: Rootbook, now?: string)
 	return page;
 }
 
-export async function addTree(page: Page, id: string, planted = '', kind = 'Coconut'): Promise<void> {
+/** Adds a tree with the ID that the app suggests, which has to be `id`. */
+export async function addTree(page: Page, id: string, planted = '', property = ''): Promise<void> {
 	await page.goto('/trees/new');
-	await page.getByLabel('Tree ID').fill(id);
-	await page.getByLabel('Kind').fill(kind);
+	if (property) await page.getByLabel('Property').selectOption(property);
+	await page.getByLabel('Kind').fill(id.replace(/ \d+$/, ''));
+	await expect(page.getByLabel('Tree ID')).toHaveValue(id);
 	await page.getByLabel('Planted on').fill(planted);
 	if (planted) await page.getByLabel('Status').selectOption('planted');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByRole('heading', { name: 'Trees' })).toBeVisible();
+}
+
+/** Adds a property next to the first one, which is then called Home. */
+export async function addProperty(page: Page, name: string): Promise<void> {
+	await page.goto('/properties/first');
+	await page.getByLabel('Name').fill('Home');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await page.getByRole('link', { name: 'Add property' }).click();
+	await page.getByLabel('Name').fill(name);
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.locator('.list li')).toHaveCount(2);
 }
 
 /** Waits until this device has sent everything. */

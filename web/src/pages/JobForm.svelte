@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Form, { InputError } from '../components/Form.svelte';
 	import IntervalField from '../components/IntervalField.svelte';
+	import PropertyField from '../components/PropertyField.svelte';
 	import TreePicker from '../components/TreePicker.svelte';
 	import { app } from '../lib/app.svelte.ts';
 	import { lastDone } from '../lib/due.ts';
@@ -16,11 +17,17 @@
 	let title = $state(old?.title ?? '');
 	let action = $state<Action>(old?.action ?? 'Other');
 	let trees = $state(old?.trees ?? []);
+	let property = $state(old ? (app.propertyOf(old.trees[0]) ?? old.property) : app.propertyFor());
 	let date = $state(shown);
 	let repeats = $state(Boolean(old?.every));
 	let n = $state<number | null>(old?.every?.n ?? 1);
 	let unit = $state<Interval['unit']>(old?.every?.unit ?? 'week');
 	let note = $state(old?.note ?? '');
+
+	/** A job is for the trees of one property. */
+	function changeProperty() {
+		trees = trees.filter((t) => app.propertyOf(t) === property);
+	}
 
 	async function save() {
 		if (!title.trim()) throw new InputError('Say what has to be done.');
@@ -33,6 +40,7 @@
 			put('jobs', old ? id : newId(), {
 				title: title.trim(),
 				action,
+				property: trees.length > 0 ? '' : property,
 				trees: [...trees],
 				date: moved ? date : (old?.date ?? ''),
 				after: moved ? last : (old?.after ?? ''),
@@ -54,7 +62,14 @@
 		removeQuestion="Delete this job? The entries that were made for it stay in the log."
 	>
 		<label class="field">What has to be done <input bind:value={title} required maxlength="200" /></label>
-		<TreePicker bind:selected={trees} hint="Leave them all out for a job that is not about a tree." />
+		<PropertyField bind:value={property} none="No property" onchange={changeProperty} />
+		{#if property || !app.several}
+			<TreePicker
+				bind:selected={trees}
+				{property}
+				hint="Leave them all out for a job that is not about a tree."
+			/>
+		{/if}
 		<label class="field">
 			Action
 			<span class="hint soft small">What the log says when you mark the job done.</span>

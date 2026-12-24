@@ -60,13 +60,22 @@ export type InHand = { left: number | null; countedOn: string };
  * Works out what is left of a material: its last count, plus later purchases,
  * minus later uses. Without a count it starts at nothing. It is not known when
  * the last count says so, or when a later use has no known amount.
+ *
+ * A material that is kept separately has its own amount at each property. For any
+ * other one, `property` does not matter.
  */
-export function inHand(g: Pick<Garden, 'counts' | 'purchases' | 'entries'>, material: string): InHand {
+export function inHand(
+	g: Pick<Garden, 'counts' | 'purchases' | 'entries'>,
+	{ id: material, separate = false }: { id: string; separate?: boolean },
+	property = '',
+): InHand {
+	const place = separate ? property : '';
+	const isHere = (where: string | undefined) => !separate || where === place;
 	const later = (a: { date: string; createdAt: string }, b: { date: string; createdAt: string }) =>
 		a.date === b.date ? Date.parse(a.createdAt) > Date.parse(b.createdAt) : a.date > b.date;
 	const count = g.counts
 		.map((c) => c.data)
-		.filter((c) => c.material === material)
+		.filter((c) => c.material === material && (c.property ?? '') === place)
 		.reduce<(typeof g.counts)[0]['data'] | undefined>(
 			(last, c) => (last && later(last, c) ? last : c),
 			undefined,
@@ -80,9 +89,9 @@ export function inHand(g: Pick<Garden, 'counts' | 'purchases' | 'entries'>, mate
 		left = left === null || n === null ? null : tidy(left + n);
 	};
 	for (const { data } of g.purchases)
-		if (data.material === material && counts(data)) take(data.materialAmount);
+		if (data.material === material && isHere(data.keptAt) && counts(data)) take(data.materialAmount);
 	for (const { data } of g.entries)
-		if (counts(data))
+		if (isHere(data.property) && counts(data))
 			for (const use of data.uses ?? [])
 				if (use.material === material)
 					take(use.perTree === null ? null : -use.perTree * Math.max(1, data.trees.length));

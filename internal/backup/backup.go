@@ -17,7 +17,7 @@ import (
 
 const (
 	format      = "rootbook"
-	version     = 1
+	version     = 2 // 1 is from before there were properties
 	recordsFile = "rootbook.json"
 	photoDir    = "photos/"
 	// maxRecords keeps a broken file from filling the memory.
@@ -109,7 +109,7 @@ func Load(ctx context.Context, s *store.Store, path string) (int, error) {
 			added = append(added, r.ID)
 		}
 	}
-	if err := s.Load(ctx, doc.Records); err != nil {
+	if err := s.Load(ctx, doc.Records, doc.Version < version); err != nil {
 		s.RemovePhotos(added)
 		return 0, err
 	}
@@ -126,7 +126,7 @@ func readRecords(z *zip.Reader) (document, error) {
 	if err := json.NewDecoder(io.LimitReader(f, maxRecords)).Decode(&doc); err != nil || doc.Format != format {
 		return doc, model.Refuse("This is not a Rootbook export file.")
 	}
-	if doc.Version != version {
+	if doc.Version > version {
 		return doc, model.Refuse("This export file was made by a newer version of Rootbook. Update the app first.")
 	}
 	return doc, nil

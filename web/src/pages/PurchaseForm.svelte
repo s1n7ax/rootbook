@@ -5,6 +5,7 @@
 	import NumberField from '../components/NumberField.svelte';
 	import PhotoPicker from '../components/PhotoPicker.svelte';
 	import PhotoStrip from '../components/PhotoStrip.svelte';
+	import PropertyField from '../components/PropertyField.svelte';
 	import TreePicker from '../components/TreePicker.svelte';
 	import { inputUnits } from '../lib/amounts.ts';
 	import { app } from '../lib/app.svelte.ts';
@@ -17,6 +18,7 @@
 	// svelte-ignore state_referenced_locally
 	const old = app.find('purchases', id);
 
+	let property = $state(old?.property ?? (app.several ? app.property : app.propertyFor()));
 	let date = $state(old ? old.date : app.today);
 	let dateUnknown = $state(old?.date === '');
 	let item = $state(old?.item ?? '');
@@ -31,10 +33,14 @@
 	let trees = $state(old?.trees ?? []);
 	let material = $state(old?.material ?? '');
 	let materialAmount = $state<number | null>(old?.materialAmount ?? null);
+	// It is kept where it is for, until the owner says otherwise.
+	let chosenPlace = $state(old?.keptAt);
+	const keptAt = $derived(app.propertyFor(chosenPlace ?? property));
 	let photos = $state.raw<NewPhoto[]>([]);
 
 	const saved = $derived(app.garden.photos.filter((p) => p.data.purchase === id));
-	const materialUnit = $derived(app.find('materials', material)?.unit);
+	const bought = $derived(app.find('materials', material));
+	const materialUnit = $derived(bought?.unit);
 	const materials = $derived(
 		[...app.garden.materials].sort((a, b) => a.data.name.localeCompare(b.data.name)),
 	);
@@ -50,6 +56,10 @@
 		calculated = now;
 	});
 
+	function changeProperty() {
+		if (property) trees = trees.filter((t) => app.propertyOf(t) === property);
+	}
+
 	const cents = (rupees: number) => Math.round(rupees * 100);
 
 	async function save() {
@@ -59,6 +69,7 @@
 		await app.save(
 			[
 				put('purchases', purchaseId, {
+					property,
 					date: dateUnknown ? '' : date,
 					item: item.trim(),
 					details: details.trim(),
@@ -72,6 +83,7 @@
 					trees: [...trees],
 					material,
 					materialAmount: material ? materialAmount : null,
+					...(bought?.separate ? { keptAt } : {}),
 					createdAt: old?.createdAt ?? createdAt,
 				}),
 				...photos.map((p) =>
@@ -93,6 +105,12 @@
 		remove={old && (() => app.save([remove('purchases', id)]))}
 		removeQuestion="Delete this purchase and its receipt photos? It also leaves the event log."
 	>
+		<PropertyField
+			bind:value={property}
+			label="For property"
+			none="All properties"
+			onchange={changeProperty}
+		/>
 		<label class="field">Item <input bind:value={item} list="items" required maxlength="200" /></label>
 		<label class="field">
 			Date
@@ -129,6 +147,9 @@
 					required
 				/>
 			{/key}
+			{#if bought?.separate}
+				<PropertyField bind:value={() => keptAt, (v) => (chosenPlace = v)} label="Kept at" />
+			{/if}
 		{:else}
 			<p class="small soft">A new material is added under <a href="/materials/new">Materials in hand</a>.</p>
 		{/if}
@@ -139,7 +160,12 @@
 		{#if saved.length > 0}<PhotoStrip photos={saved} editable />{/if}
 		<PhotoPicker label="Receipt photos" bind:photos />
 		<label class="field">Details <textarea bind:value={details}></textarea></label>
-		<TreePicker bind:selected={trees} label="For these trees" hint="Only if you want it on their pages." />
+		<TreePicker
+			bind:selected={trees}
+			{property}
+			label="For these trees"
+			hint="Only if you want it on their pages."
+		/>
 	</Form>
 	<Choices id="items" values={purchases.map((p) => p.item)} />
 	<Choices id="places" values={purchases.map((p) => p.place)} />

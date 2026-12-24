@@ -1,4 +1,4 @@
-import { addTree, device, expect, password, picture, sent, test } from './rig.ts';
+import { addProperty, addTree, device, expect, password, picture, sent, test } from './rig.ts';
 
 test('only the password opens the app, and the device stays signed in', async ({ browser, rootbook }) => {
 	const context = await browser.newContext({ baseURL: rootbook.url });
@@ -35,29 +35,46 @@ test('repeated wrong passwords are refused for a while', async ({ page, rootbook
 test('a tree ID is suggested, and never used twice', async ({ browser, rootbook }) => {
 	const page = await device(browser, rootbook);
 	await page.goto('/trees/new');
-	await expect(page.getByLabel('Tree ID')).toHaveValue('P01');
-	await addTree(page, 'P01');
+	await expect(page.getByLabel('Tree ID')).toHaveValue('Coconut 1');
+	await addTree(page, 'Coconut 1');
 	await page.goto('/trees/new');
-	await expect(page.getByLabel('Tree ID')).toHaveValue('P02');
-	await page.getByLabel('Tree ID').fill('p01');
+	await expect(page.getByLabel('Tree ID')).toHaveValue('Coconut 2');
+	await page.getByLabel('Tree ID').fill('coconut 1');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByRole('alert')).toContainText('P01 is already used');
-	await page.getByLabel('Tree ID').fill('P02');
+	await expect(page.getByRole('alert')).toContainText(
+		'coconut 1 is already used, and an ID is never used twice',
+	);
+	await page.getByLabel('Tree ID').fill('Coconut 2');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.locator('.list li')).toHaveCount(2);
+
+	// Each kind counts from 1, and the ID follows the kind when that is corrected.
+	await page.goto('/trees/new');
+	await page.getByLabel('Kind').fill('Mango');
+	await expect(page.getByLabel('Tree ID')).toHaveValue('Mango 1');
+	await page.goto('/trees');
+	await page.getByRole('link', { name: 'Coconut 2' }).click();
+	await page.getByRole('link', { name: 'Edit' }).click();
+	await page.getByLabel('Kind').fill('Mango');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mango 1');
+	await expect(page.locator('dl')).toContainText(/Earlier ID\s*Coconut 2/);
+	await page.goto('/trees/new');
+	await page.getByLabel('Kind').fill('Coconut');
+	await expect(page.getByLabel('Tree ID')).toHaveValue('Coconut 3');
 });
 
 test('one entry for two trees is on both pages, and once in the log', async ({ browser, rootbook }) => {
 	const page = await device(browser, rootbook);
-	await addTree(page, 'P01');
-	await addTree(page, 'P02');
+	await addTree(page, 'Coconut 1');
+	await addTree(page, 'Coconut 2');
 	await page.goto('/log/new');
 	await page.getByRole('button', { name: 'All' }).click();
 	await page.getByLabel('Details').fill('Two buckets each');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('Two buckets each')).toHaveCount(1);
 	await expect(page.locator('.list li')).toHaveCount(1);
-	for (const id of ['P01', 'P02']) {
+	for (const id of ['Coconut 1', 'Coconut 2']) {
 		await page.goto('/trees');
 		await page.getByRole('link', { name: id }).click();
 		await expect(page.getByText('Two buckets each')).toHaveCount(1);
@@ -76,13 +93,13 @@ test('one entry for two trees is on both pages, and once in the log', async ({ b
 
 test('measurements and photos are on the tree page, the newest first', async ({ browser, rootbook }) => {
 	const page = await device(browser, rootbook);
-	await addTree(page, 'P01', '2026-09-08');
+	await addTree(page, 'Coconut 1', '2026-09-08');
 	for (const [date, height, leaves] of [
 		['2026-09-10', '60', '4'],
 		['2026-12-10', '82.5', '6'],
 	] as const) {
 		await page.goto('/log/new?action=Measured');
-		await page.getByLabel('P01').check();
+		await page.getByLabel('Coconut 1').check();
 		await page.getByLabel('Date').fill(date);
 		await page.getByLabel('Height').fill(height);
 		await page.getByLabel('Leaves').fill(leaves);
@@ -90,7 +107,7 @@ test('measurements and photos are on the tree page, the newest first', async ({ 
 		await expect(page.getByRole('heading', { name: 'Event log' })).toBeVisible();
 	}
 	await page.goto('/trees');
-	await page.getByRole('link', { name: 'P01' }).click();
+	await page.getByRole('link', { name: 'Coconut 1' }).click();
 	await expect(page.locator('tbody tr')).toHaveText([
 		/10 Dec 2026\s*82.5 cm\s*6/,
 		/10 Sept 2026\s*60 cm\s*4/,
@@ -133,7 +150,7 @@ test('measurements and photos are on the tree page, the newest first', async ({ 
 
 test('without a connection the app opens, and takes an entry with a photo', async ({ browser, rootbook }) => {
 	const page = await device(browser, rootbook);
-	await addTree(page, 'P01');
+	await addTree(page, 'Coconut 1');
 	await page.goto('/jobs/new');
 	await page.getByLabel('What has to be done').fill('Check the guard');
 	await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
@@ -148,9 +165,9 @@ test('without a connection the app opens, and takes an entry with a photo', asyn
 	await expect(page.getByText('Check the guard')).toBeVisible();
 	await expect(page.getByText('Rootbook cannot be reached.')).toBeVisible();
 	await page.goto('/trees');
-	await expect(page.getByRole('link', { name: 'P01' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Coconut 1' })).toBeVisible();
 	await page.goto('/log/new');
-	await page.getByLabel('P01').check();
+	await page.getByLabel('Coconut 1').check();
 	await page.getByLabel('Details').fill('Written in the garden');
 	await page.locator('input[type=file]').setInputFiles(await picture(page));
 	await expect(page.getByAltText(/^New, taken/)).toBeVisible();
@@ -182,15 +199,15 @@ test('two devices that choose the same ID can sort it out', async ({ browser, ro
 	await phone.reload();
 	await phone.route('**/api/**', (r) => r.abort());
 	await phone.context().route('**/api/**', (r) => r.abort());
-	await addTree(phone, 'P01');
-	await addTree(computer, 'P01');
+	await addTree(phone, 'Coconut 1');
+	await addTree(computer, 'Coconut 1');
 	await sent(computer);
 	await phone.unroute('**/api/**');
 	await phone.context().unroute('**/api/**');
 	await phone.goto('/waiting');
-	await expect(phone.locator('.error')).toContainText('P01 is already used');
+	await expect(phone.locator('.error')).toContainText('Coconut 1 is already used');
 	await phone.getByRole('link', { name: 'Correct it' }).click();
-	await phone.getByLabel('Tree ID').fill('P02');
+	await phone.getByLabel('Tree ID').fill('Coconut 2');
 	await phone.getByRole('button', { name: 'Save' }).click();
 	await expect(phone.getByLabel('Tree ID')).toBeHidden();
 	await sent(phone);
@@ -200,14 +217,14 @@ test('two devices that choose the same ID can sort it out', async ({ browser, ro
 
 test('the fertilizer plan makes the jobs', async ({ browser, rootbook }) => {
 	const page = await device(browser, rootbook, '2027-03-12T09:00:00+05:30');
-	await addTree(page, 'P01', '2026-09-08');
+	await addTree(page, 'Coconut 1', '2026-09-08');
 	await page.goto('/plan');
 	await expect(page.getByText('The plan is empty and needs filling in.')).toBeVisible();
 	await page.goto('/');
 	await expect(page.locator('.list li')).toHaveCount(0);
 
 	await page.goto('/log/new?action=Fertilizer');
-	await page.getByLabel('P01').check();
+	await page.getByLabel('Coconut 1').check();
 	await page.getByLabel('Date').fill('2026-09-08');
 	await page.getByLabel('Which fertilizer').selectOption('A new fertilizer…');
 	await page.getByLabel('Name').fill('Palm mix');
@@ -251,7 +268,7 @@ test('the fertilizer plan makes the jobs', async ({ browser, rootbook }) => {
 
 	// A dead tree has no jobs, and keeps its history.
 	await page.goto('/trees');
-	await page.getByRole('link', { name: 'P01' }).click();
+	await page.getByRole('link', { name: 'Coconut 1' }).click();
 	await page.getByRole('link', { name: 'Edit' }).click();
 	await page.getByLabel('Status').selectOption('dead');
 	await page.getByRole('button', { name: 'Save' }).click();
@@ -336,31 +353,49 @@ test('rainy days are named for a fertilizer job that is due', async ({ browser, 
 	await expect(soon).toContainText('Apply on wet soil, never on dry soil.');
 	await expect(page.getByText('Apply on wet soil')).toHaveCount(1);
 
-	const wet = day(3);
-	rootbook.rain = [
+	rootbook.rain['1.23'] = [
 		{ date: day(2), mm: 1 },
-		{ date: wet, mm: 12.4 },
+		{ date: day(3), mm: 12.4 },
 	];
-	await page.goto('/settings');
-	await page.getByLabel('Latitude').fill('1.234');
-	await page.getByLabel('Longitude').fill('2.345');
-	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved.')).toBeVisible();
+	await soon.getByRole('link', { name: 'Set the location' }).click();
+	const place = async (latitude: string) => {
+		await page.getByLabel('Latitude').fill(latitude);
+		await page.getByLabel('Longitude').fill('2.345');
+		await page.getByRole('button', { name: 'Save' }).click();
+	};
+	await place('1.234');
 	await sent(page);
 	await page.goto('/');
-	const name = new Date(wet).toLocaleDateString('en-GB', {
-		weekday: 'short',
-		day: 'numeric',
-		month: 'short',
-		timeZone: 'UTC',
-	});
-	await expect(soon).toContainText(`Rain expected: ${name.replace(',', '')} (12 mm)`);
+	const name = (n: number) =>
+		new Date(day(n))
+			.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+			.replace(',', '');
+	await expect(soon).toContainText(`Rain expected: ${name(3)} (12 mm)`);
+
+	// Another property has its own rain.
+	rootbook.rain['4.56'] = [{ date: day(4), mm: 20 }];
+	await addProperty(page, 'Hill');
+	await page.getByRole('link', { name: 'Hill' }).click();
+	await place('4.56');
+	await page.goto('/jobs/new');
+	await page.getByLabel('What has to be done').fill('Compost on the hill');
+	await page.getByLabel('Property').selectOption('Hill');
+	await page.getByLabel('Action').selectOption('Fertilizer');
+	await page.getByLabel('Date').fill(day(5));
+	await page.getByRole('button', { name: 'Save' }).click();
+	await sent(page);
+	await page.goto('/');
+	const hill = page.locator('.list li', { hasText: 'Compost on the hill' });
+	await expect(hill).toContainText(`Rain expected: ${name(4)} (20 mm)`);
+	await expect(hill).not.toContainText(name(3));
+	await expect(soon).toContainText(`Rain expected: ${name(3)} (12 mm)`);
+	await expect(soon).not.toContainText(name(4));
 });
 
 test('purchases add up, fill the materials and show in the log', async ({ browser, rootbook }) => {
 	const page = await device(browser, rootbook);
-	await addTree(page, 'P01');
-	await addTree(page, 'P02');
+	await addTree(page, 'Coconut 1');
+	await addTree(page, 'Coconut 2');
 	await page.goto('/materials/new');
 	await page.getByLabel('Name').fill('Dolomite');
 	await page.getByLabel('It is a fertilizer').check();
@@ -411,7 +446,7 @@ test('purchases add up, fill the materials and show in the log', async ({ browse
 
 test('an export file fills an empty app', async ({ browser, rootbook }) => {
 	const page = await device(browser, rootbook);
-	await addTree(page, 'P01');
+	await addTree(page, 'Coconut 1');
 	await page.goto('/contacts/new');
 	await page.getByLabel('Name').fill('A made-up officer');
 	await page.getByLabel('Phone number').fill('+94 11 000 0000');
@@ -433,9 +468,9 @@ test('an export file fills an empty app', async ({ browser, rootbook }) => {
 		const other = await device(browser, empty);
 		await other.goto('/settings');
 		await other.locator('input[type=file]').setInputFiles(file);
-		await expect(other.getByText('Loaded 2 records.')).toBeVisible();
+		await expect(other.getByText('Loaded 3 records.')).toBeVisible();
 		await other.goto('/trees');
-		await expect(other.getByRole('link', { name: 'P01' })).toBeVisible();
+		await expect(other.getByRole('link', { name: 'Coconut 1' })).toBeVisible();
 	} finally {
 		await empty.remove();
 	}
@@ -443,8 +478,10 @@ test('an export file fills an empty app', async ({ browser, rootbook }) => {
 
 test('every screen fits a phone', async ({ browser, rootbook }) => {
 	const page = await device(browser, rootbook);
-	await addTree(page, 'P01', '2026-09-08');
+	await addTree(page, 'Coconut 1', '2026-09-08');
 	const long = 'Averyveryveryveryveryveryverylongnamewithoutanyspaces ';
+	await addProperty(page, long);
+	await addTree(page, `${long.trim()} 1`, '2026-09-08', long.trim());
 	await page.goto('/jobs/new');
 	await page.getByLabel('What has to be done').fill(long + long);
 	await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
@@ -453,6 +490,7 @@ test('every screen fits a phone', async ({ browser, rootbook }) => {
 	await page.getByRole('button', { name: 'Save' }).click();
 	await page.goto('/materials/new');
 	await page.getByLabel('Name').fill(long);
+	await page.getByLabel('Separately at each property').check();
 	await page.getByRole('button', { name: 'Save' }).click();
 	await page.goto('/purchases/new');
 	await page.getByLabel('Item').fill(long);
@@ -460,7 +498,7 @@ test('every screen fits a phone', async ({ browser, rootbook }) => {
 	await page.getByLabel('Category').fill(long);
 	await page.getByRole('button', { name: 'Save' }).click();
 	await page.goto('/trees');
-	const tree = (await page.getByRole('link', { name: 'P01' }).getAttribute('href'))!;
+	const tree = (await page.getByRole('link', { name: 'Coconut 1' }).getAttribute('href'))!;
 	const paths = [
 		'/',
 		'/trees',
@@ -471,11 +509,14 @@ test('every screen fits a phone', async ({ browser, rootbook }) => {
 		'/plan',
 		'/contacts',
 		'/settings',
+		'/properties',
 	];
 	const forms = ['/jobs/new', '/trees/new', '/log/new?action=Fertilizer', '/purchases/new', '/materials/new'];
 	const more = [
 		'/plan/new',
 		'/contacts/new',
+		'/properties/new',
+		'/properties/first',
 		'/waiting',
 		tree,
 		`${tree}/edit`,
@@ -510,14 +551,14 @@ test('the app can be installed, and a tap on a reminder opens the due list', asy
 	await cdp.send('ServiceWorker.deliverPushMessage', {
 		origin: rootbook.url,
 		registrationId: await ids,
-		data: JSON.stringify({ title: '1 job to do', body: 'Water: today (P01)' }),
+		data: JSON.stringify({ title: '1 job to do', body: 'Water: today (Coconut 1)' }),
 	});
 	const shown = () =>
 		page.evaluate(async () => {
 			const all = await (await navigator.serviceWorker.ready).getNotifications();
 			return all.map((n) => `${n.title}: ${n.body}`);
 		});
-	await expect.poll(shown).toEqual(['1 job to do: Water: today (P01)']);
+	await expect.poll(shown).toEqual(['1 job to do: Water: today (Coconut 1)']);
 
 	const worker = page.context().serviceWorkers()[0]!;
 	await worker.evaluate(async () => {
@@ -527,4 +568,182 @@ test('the app can be installed, and a tap on a reminder opens the due list', asy
 	});
 	await expect(page).toHaveURL(rootbook.url + '/');
 	expect(await shown()).toEqual([]);
+});
+
+test('each property has its own trees, jobs and log', async ({ browser, rootbook }) => {
+	const page = await device(browser, rootbook);
+	await addTree(page, 'Coconut 1');
+	for (const path of ['/', '/trees', '/log', '/trees/new', '/log/new', '/jobs/new', '/purchases/new']) {
+		await page.goto(path);
+		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+		await expect(page.getByText('propert')).toHaveCount(0);
+	}
+	await addProperty(page, 'Hill');
+	await addTree(page, 'Coconut 1', '', 'Hill');
+	await addTree(page, 'Coconut 2', '', 'Home');
+	await addTree(page, 'Coconut 2', '', 'Hill');
+	for (const property of ['Home', 'Hill']) {
+		await page.goto('/log/new');
+		await page.getByLabel('Property').selectOption(property);
+		await expect(page.getByRole('checkbox')).toHaveCount(2);
+		await page.getByLabel('Coconut 1').check();
+		await page.getByLabel('Details').fill(`Watered at ${property}`);
+		await page.getByRole('button', { name: 'Save' }).click();
+		await page.goto('/jobs/new');
+		await page.getByLabel('What has to be done').fill(`Weed at ${property}`);
+		await page.getByLabel('Property').selectOption(property);
+		await page.getByLabel('Coconut 1').check();
+		await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
+		await page.getByRole('button', { name: 'Save' }).click();
+	}
+
+	// With all of them shown, the name of the property is next to the tree ID.
+	await expect(page.locator('.list li')).toHaveCount(2);
+	await expect(page.locator('.list li', { hasText: 'Weed at Hill' })).toContainText(/Hill\s*Coconut 1/);
+	await page.goto('/log');
+	await expect(page.locator('.list li', { hasText: 'Watered at Home' })).toContainText(/Home\s*Coconut 1/);
+	await page.goto('/trees');
+	await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Hill', 'Home']);
+
+	// The device remembers the choice, and says what is due elsewhere.
+	await page.getByLabel('Show').selectOption('Home');
+	await expect(page.locator('.list li')).toHaveCount(2);
+	await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0);
+	await page.reload();
+	await expect(page.locator('.list li')).toHaveCount(2);
+	await page.getByRole('link', { name: 'Log', exact: true }).click();
+	await expect(page.locator('.list li')).toHaveText([/Watered at Home/]);
+	await page.goto('/');
+	await expect(page.locator('.list li')).toHaveText([/Weed at Home/]);
+	await expect(page.getByText('1 job is due in Hill.')).toBeVisible();
+	await page.getByRole('button', { name: 'Show all properties' }).click();
+	await expect(page.locator('.list li')).toHaveCount(2);
+
+	// Only an empty property can be deleted.
+	await page.goto('/properties');
+	await page.getByRole('link', { name: 'Hill' }).click();
+	await expect(page.getByText('It can only be deleted while no tree')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Delete' })).toBeHidden();
+});
+
+test('a tree is moved with its history, photos and jobs', async ({ browser, rootbook }) => {
+	const page = await device(browser, rootbook);
+	await addTree(page, 'Coconut 1');
+	await addTree(page, 'Coconut 2');
+	await addProperty(page, 'Hill');
+	await addTree(page, 'Coconut 1', '', 'Hill');
+	await page.goto('/log/new');
+	await page.getByLabel('Property').selectOption('Home');
+	await page.getByLabel('Coconut 1').check();
+	await page.getByLabel('Details').fill('From before');
+	await page.locator('input[type=file]').setInputFiles(await picture(page));
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('From before')).toBeVisible();
+	await page.goto('/jobs/new');
+	await page.getByLabel('What has to be done').fill('Weed');
+	await page.getByLabel('Property').selectOption('Home');
+	await page.getByRole('button', { name: 'All' }).click();
+	await page.getByLabel('Date', { exact: true }).fill('2026-01-05');
+	await page.getByRole('button', { name: 'Save' }).click();
+
+	await page.goto('/trees');
+	await page.locator('section', { hasText: 'Home' }).getByRole('link', { name: 'Coconut 1' }).click();
+	await page.getByRole('link', { name: 'Edit' }).click();
+	await page.getByLabel('Property').selectOption('Hill');
+	await expect(page.getByText('Coconut 1 was already used there')).toBeVisible();
+	await expect(page.getByLabel('Tree ID')).toHaveValue('Coconut 2');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.locator('dl')).toContainText(/Property\s*Hill\s*Earlier ID\s*Coconut 1 \(Home\)/);
+	await expect(page.getByText('From before')).toBeVisible();
+	await expect(page.getByRole('button', { name: /^Open: Photo of/ })).toHaveCount(2); // its own strip, and the log's
+	await expect(page.getByRole('link', { name: 'Weed' })).toHaveCount(1);
+
+	await page.goto('/');
+	const jobs = page.locator('.list li', { hasText: 'Weed' });
+	await expect(jobs).toHaveCount(2);
+	await expect(jobs.filter({ hasText: 'Home' })).toContainText('Coconut 2');
+	await expect(jobs.filter({ hasText: 'Hill' })).toContainText('Coconut 2');
+	await page.goto('/log');
+	await page.getByLabel('Show').selectOption('Home');
+	await expect(page.getByText('Nothing is in the log of this property yet.')).toBeVisible();
+	await page.getByLabel('Show').selectOption('Hill');
+	await expect(page.getByText('From before')).toBeVisible();
+	await sent(page); // the server took all of it
+});
+
+test('each property has its own costs, and its own materials where they are kept apart', async ({
+	browser,
+	rootbook,
+}) => {
+	const page = await device(browser, rootbook);
+	await addProperty(page, 'Hill');
+	await addTree(page, 'Coconut 1', '', 'Home');
+	for (const [name, where] of [
+		['Compost', 'In one place, for all properties'],
+		['Dolomite', 'Separately at each property'],
+	] as const) {
+		await page.goto('/materials/new');
+		await page.getByLabel('Name').fill(name);
+		await page.getByLabel('It is a fertilizer').check();
+		await page.getByLabel(where).check();
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByText(name)).toBeVisible();
+	}
+	for (const [material, property, total] of [
+		['Dolomite', 'Home', '100'],
+		['Compost', 'Hill', '30'],
+		['', 'All properties', '7'],
+	] as const) {
+		await page.goto('/purchases/new');
+		await page.getByLabel('For property').selectOption(property);
+		await page.getByLabel('Item').fill(material || 'Rope');
+		await page.getByLabel('Total (LKR)').fill(total);
+		await page.getByLabel('Category').fill(material || 'Tools');
+		if (material) {
+			await page.getByLabel('Adds to material').selectOption(material);
+			await page.getByLabel('How much of it in total', { exact: true }).fill('2');
+		}
+		if (material === 'Dolomite') await expect(page.getByLabel('Kept at')).toHaveValue('first');
+		else await expect(page.getByLabel('Kept at')).toHaveCount(0);
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.locator('.total')).toBeVisible();
+	}
+	await expect(page.locator('.total')).toContainText('LKR 137');
+	await expect(page.locator('.totals').nth(1).locator('li')).toHaveText([
+		/Hill\s*LKR 30/,
+		/Home\s*LKR 100/,
+		/For all properties\s*LKR 7/,
+	]);
+	await page.getByLabel('Show').selectOption('Hill');
+	await expect(page.locator('.total')).toContainText('LKR 30');
+	await expect(page.locator('.list li')).toHaveCount(1);
+
+	for (const material of ['Dolomite', 'Compost']) {
+		await page.goto('/log/new?action=Fertilizer');
+		await page.getByLabel('Property').selectOption('Home');
+		await page.getByLabel('Coconut 1').check();
+		await page.getByLabel('Which fertilizer').selectOption(material);
+		await page.getByLabel('How much per tree: unit').selectOption('g');
+		await page.getByLabel('How much per tree', { exact: true }).fill('500');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByRole('heading', { name: 'Event log' })).toBeVisible();
+	}
+	await page.goto('/materials');
+	const compost = page.locator('.list li', { hasText: 'Compost' });
+	const dolomite = page.locator('.list li', { hasText: 'Dolomite' });
+	await expect(compost).toHaveText(/Compost\s*1.5 kg/);
+	await expect(dolomite).toHaveText(/Dolomite\s*Hill\s*Not counted yet\s*Home\s*1.5 kg/);
+
+	// It is counted at one property, and starts again when it is kept somewhere else.
+	await dolomite.getByRole('link').click();
+	await page.getByLabel('I counted it').check();
+	await page.getByLabel('In property').selectOption('Hill');
+	await page.getByLabel('There is', { exact: true }).fill('3');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(dolomite).toHaveText(/Dolomite\s*Hill\s*3 kg\s*Counted on .*Home\s*1.5 kg/);
+	await dolomite.getByRole('link').click();
+	await page.getByLabel('In one place, for all properties').check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(dolomite).toHaveText(/^\s*Dolomite\s*Not counted yet\s*$/);
+	await sent(page);
 });

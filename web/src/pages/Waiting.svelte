@@ -5,6 +5,7 @@
 	import type { Contact, Entry, Job, Material, Op, Purchase, Tree } from '../lib/model.ts';
 
 	const names: Record<Op['collection'], [string, string?]> = {
+		properties: ['Property', '/properties/{id}'],
 		trees: ['Tree', '/trees/{id}/edit'],
 		entries: ['Entry', '/log/{id}'],
 		jobs: ['Job', '/jobs/{id}'],

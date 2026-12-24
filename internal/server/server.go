@@ -192,13 +192,19 @@ func (s *Server) savePhoto(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// rain answers with the forecast for each property that has one, by its id.
 func (s *Server) rain(w http.ResponseWriter, r *http.Request) {
 	settings, err := s.store.Settings(r.Context())
 	if err != nil {
 		broken(w, err)
 		return
 	}
-	reply(w, s.forecast.Get(r.Context(), settings))
+	properties, err := store.List[model.Property](r.Context(), s.store, model.Properties)
+	if err != nil {
+		broken(w, err)
+		return
+	}
+	reply(w, s.forecast.All(r.Context(), properties, settings.TimeZone))
 }
 
 func (s *Server) pushKey(w http.ResponseWriter, _ *http.Request) {

@@ -15,6 +15,8 @@ export type DueJob = {
 	title: string;
 	/** Empty when the job has no date. */
 	date: string;
+	/** Empty when the job is for no property. */
+	property: string;
 	trees: string[];
 	fertilizer: boolean;
 	/** Only for a job from the fertilizer plan. */
@@ -46,6 +48,7 @@ export function lastDone(entries: Garden['entries']): Map<string, string> {
 
 function ownJobs(g: Sources): DueJob[] {
 	const dead = new Set(g.trees.filter((t) => t.data.status === 'dead').map((t) => t.id));
+	const propertyOf = new Map(g.trees.map((t) => [t.id, t.data.property]));
 	const done = lastDone(g.entries);
 	const jobs: DueJob[] = [];
 	for (const { id, data } of g.jobs) {
@@ -57,8 +60,9 @@ function ownJobs(g: Sources): DueJob[] {
 			if (!data.every) continue;
 			date = add(last, data.every);
 		}
+		const property = trees[0] ? (propertyOf.get(trees[0]) ?? '') : data.property;
 		const fertilizer = data.action === 'Fertilizer';
-		jobs.push({ key: id, title: data.title, date, trees, fertilizer, material: '', amount: 0 });
+		jobs.push({ key: id, title: data.title, date, property, trees, fertilizer, material: '', amount: 0 });
 	}
 	return jobs;
 }
@@ -104,8 +108,8 @@ function planJobs(g: Sources, today: string): DueJob[] {
 				date = p.date;
 				row = rowOn(rows, tree.plantedDate, date) ?? row;
 			}
-			// Trees that get the same amount on the same day are one job.
-			const key = `${row.id}:${date}`;
+			// Trees of one property that get the same amount on the same day are one job.
+			const key = `${row.id}:${date}:${tree.property}`;
 			const job = jobs.get(key);
 			if (job) job.trees.push(id);
 			else
@@ -113,6 +117,7 @@ function planJobs(g: Sources, today: string): DueJob[] {
 					key,
 					title: names.get(material) ?? '',
 					date,
+					property: tree.property,
 					trees: [id],
 					fertilizer: true,
 					material,

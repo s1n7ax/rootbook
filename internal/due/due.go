@@ -29,11 +29,13 @@ type Garden struct {
 }
 
 // Job is a job that still has to be done, from the owner's own list or from the
-// fertilizer plan. Date is empty when the job has none.
+// fertilizer plan. Date is empty when the job has none, and Property when it is
+// for no property.
 type Job struct {
 	Key        string
 	Title      string
 	Date       string
+	Property   string
 	Trees      []string
 	Fertilizer bool
 	Material   string
@@ -59,8 +61,10 @@ func sortDate(d string) string {
 
 func ownJobs(g Garden) []Job {
 	dead := map[string]bool{}
+	property := map[string]string{}
 	for _, t := range g.Trees {
 		dead[t.ID] = t.Data.Status == model.StatusDead
+		property[t.ID] = t.Data.Property
 	}
 	lastDone := map[string]string{}
 	for _, e := range g.Entries {
@@ -81,10 +85,14 @@ func ownJobs(g Garden) []Job {
 			}
 			date = Add(last, *j.Data.Every)
 		}
-		jobs = append(jobs, Job{
-			Key: j.ID, Title: j.Data.Title, Date: date, Trees: trees,
+		job := Job{
+			Key: j.ID, Title: j.Data.Title, Date: date, Property: j.Data.Property, Trees: trees,
 			Fertilizer: j.Data.Action == model.ActionFertilizer,
-		})
+		}
+		if len(trees) > 0 {
+			job.Property = property[trees[0]]
+		}
+		jobs = append(jobs, job)
 	}
 	return jobs
 }
@@ -133,15 +141,15 @@ func planJobs(g Garden, today string) []Job {
 					row = r
 				}
 			}
-			// Trees that get the same amount on the same day are one job.
-			key := row.ID + ":" + date
+			// Trees of one property that get the same amount on the same day are one job.
+			key := row.ID + ":" + date + ":" + t.Data.Property
 			if i, ok := index[key]; ok {
 				jobs[i].Trees = append(jobs[i].Trees, t.ID)
 				continue
 			}
 			index[key] = len(jobs)
 			jobs = append(jobs, Job{
-				Key: key, Title: names[material], Date: date, Trees: []string{t.ID},
+				Key: key, Title: names[material], Date: date, Property: t.Data.Property, Trees: []string{t.ID},
 				Fertilizer: true, Material: material, Amount: row.Data.Amount,
 			})
 		}

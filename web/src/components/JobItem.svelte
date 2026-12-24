@@ -56,8 +56,8 @@
 		</h3>
 		{#if own?.note}<p class="pre soft">{own.note}</p>{/if}
 		{#if own?.every}<p class="soft small">Repeats {showInterval(own.every)}</p>{/if}
-		{#if job.trees.length > 0}<TreeTags ids={job.trees} />{/if}
-		{#if needsRain(job, app.today)}<RainNote />{/if}
+		<TreeTags ids={job.trees} property={job.property} />
+		{#if needsRain(job, app.today)}<RainNote property={job.property} />{/if}
 		{#if postponing}
 			<form class="row" onsubmit={postpone}>
 				<label class="field">

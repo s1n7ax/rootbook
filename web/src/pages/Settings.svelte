@@ -12,8 +12,6 @@
 	const old = app.settings;
 	let reminderTime = $state(old.reminderTime);
 	let timeZone = $state(old.timeZone);
-	let latitude = $state(old.latitude?.toFixed(2) ?? '');
-	let longitude = $state(old.longitude?.toFixed(2) ?? '');
 	let rainyMm = $state<number | null>(old.rainyMm);
 	const zones = [...new Set([old.timeZone, ...Intl.supportedValuesOf('timeZone')])].sort();
 
@@ -29,17 +27,10 @@
 			said = { about, text: await work(), bad: false };
 		} catch (err) {
 			console.warn('a task on the settings page failed', err);
-			const known = [NotificationsError, OfflineError, RefusedError, PlaceError].some(
-				(k) => err instanceof k,
-			);
+			const known = [NotificationsError, OfflineError, RefusedError].some((k) => err instanceof k);
 			said = { about, text: known ? (err as Error).message : 'It did not work. Try again.', bad: true };
 		}
 		busy = '';
-	}
-
-	/** The browser did not say where the device is. */
-	class PlaceError extends Error {
-		override name = 'PlaceError';
 	}
 
 	async function toggle() {
@@ -54,37 +45,9 @@
 		return 'Sent. It should arrive within a minute.';
 	}
 
-	/** About 1 km. The exact garden is not kept. */
-	const rounded = (s: string) => (s.trim() === '' ? null : Math.round(Number(s) * 100) / 100);
-
 	async function saveGarden() {
-		if ((latitude.trim() === '') !== (longitude.trim() === ''))
-			throw new PlaceError('The location needs both numbers.');
-		await app.save([
-			put('settings', 'app', {
-				reminderTime,
-				timeZone,
-				latitude: rounded(latitude),
-				longitude: rounded(longitude),
-				rainyMm: rainyMm || old.rainyMm,
-			}),
-		]);
+		await app.save([put('settings', 'app', { reminderTime, timeZone, rainyMm: rainyMm || old.rainyMm })]);
 		return 'Saved.';
-	}
-
-	function here(): Promise<string> {
-		return new Promise((resolve, reject) => {
-			if (!navigator.geolocation) return reject(new PlaceError('This browser does not know where it is.'));
-			navigator.geolocation.getCurrentPosition(
-				({ coords }) => {
-					latitude = coords.latitude.toFixed(2);
-					longitude = coords.longitude.toFixed(2);
-					resolve('Filled in. Save it if you are in the garden now.');
-				},
-				() => reject(new PlaceError('The browser did not give the location. Type the two numbers instead.')),
-				{ timeout: 20_000 },
-			);
-		});
 	}
 
 	async function load(e: Event & { currentTarget: HTMLInputElement }) {
@@ -146,7 +109,7 @@
 			void run('garden', saveGarden);
 		}}
 	>
-		<h2>Garden</h2>
+		<h2>Daily reminder and rain</h2>
 		<label class="field">
 			Time of the daily reminder <input type="time" bind:value={reminderTime} required />
 		</label>
@@ -156,39 +119,15 @@
 				{#each zones as z (z)}<option>{z}</option>{/each}
 			</select>
 		</label>
-		<div class="pair">
-			<label class="field">
-				Latitude
-				<input
-					type="number"
-					step="any"
-					min="-90"
-					max="90"
-					bind:value={() => latitude, (v) => (latitude = String(v ?? ''))}
-				/>
-			</label>
-			<label class="field">
-				Longitude
-				<input
-					type="number"
-					step="any"
-					min="-180"
-					max="180"
-					bind:value={() => longitude, (v) => (longitude = String(v ?? ''))}
-				/>
-			</label>
-		</div>
-		<p class="small soft">
-			For the rain forecast. It is rounded to about 1 km, and sent only to
-			<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>.
-		</p>
-		<div><button type="button" onclick={() => run('garden', here)}>Use where I am now</button></div>
 		<NumberField
 			label="A day is rainy from this much rain"
 			units={[{ label: 'mm', size: 1 }]}
 			bind:value={rainyMm}
 			required
 		/>
+		<p class="small soft">
+			The rain forecast needs a location. It is set for each <a href="/properties">property</a>.
+		</p>
 		{@render answer('garden')}
 		<div><button class="primary" disabled={busy !== ''}>Save</button></div>
 	</form>

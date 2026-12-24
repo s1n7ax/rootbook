@@ -19,7 +19,7 @@ const counted = (amount: number | null, date: string, hour = 10) =>
 
 describe('what is left of a material', () => {
 	const left = (g: Partial<Parameters<typeof inHand>[0]>) =>
-		inHand({ counts: [], purchases: [], entries: [], ...g }, 'm').left;
+		inHand({ counts: [], purchases: [], entries: [], ...g }, { id: 'm' }).left;
 
 	test('2 kg bought and 500 g used on each of 2 trees leaves 1 kg', () => {
 		expect(left({ purchases: [bought(2000, '2026-12-01')], entries: [used(500, 2, '2026-12-02')] })).toBe(
@@ -47,6 +47,23 @@ describe('what is left of a material', () => {
 	test('it is not known before anything was bought, or when a count says so', () => {
 		expect(left({})).toBeNull();
 		expect(left({ purchases: [bought(1, '2026-12-01')], counts: [counted(null, '2026-12-03')] })).toBeNull();
+	});
+	test('a material that is kept separately has its own amount at each property', () => {
+		const at = <T extends object>(property: string, { id, data }: { id: string; data: T }) => ({
+			id,
+			data: { ...data, property, keptAt: property },
+		});
+		const g = {
+			purchases: [at('home', bought(2000, '2026-12-02'))],
+			entries: [at('home', used(500, 1, '2026-12-03'))],
+			counts: [at('hill', counted(100, '2026-12-01')), counted(9, '2026-12-01')],
+		};
+		const left = (separate: boolean, property: string) => inHand(g, { id: 'm', separate }, property).left;
+		expect(left(true, 'home')).toBe(1500);
+		expect(left(true, 'hill')).toBe(100);
+		expect(left(true, 'new')).toBeNull();
+		// In one place, the work at every property takes from the same amount.
+		expect(left(false, 'hill')).toBe(1509);
 	});
 	test('it can go below zero, which shows that a purchase was forgotten', () => {
 		expect(left({ entries: [used(500, 1, '2026-12-02')] })).toBe(-500);

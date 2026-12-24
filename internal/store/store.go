@@ -73,7 +73,12 @@ func Open(dir string) (*Store, error) {
 		db.Close()
 		return nil, fmt.Errorf("prepare the database: %w", err)
 	}
-	return &Store{db: db, photos: photos}, nil
+	s := &Store{db: db, photos: photos}
+	if err := s.migrate(context.Background()); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("bring the records up to date: %w", err)
+	}
+	return s, nil
 }
 
 // Close closes the database.
@@ -142,7 +147,16 @@ func (s *Store) All(ctx context.Context) ([]model.Record, error) {
 
 // List returns the records of one collection.
 func List[T any](ctx context.Context, s *Store, c model.Collection) ([]model.Item[T], error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, data FROM records WHERE collection = ? AND deleted = 0 ORDER BY seq`, c)
+	return list[T](ctx, s.db, c)
+}
+
+// querier is the database, or a transaction in it.
+type querier interface {
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+}
+
+func list[T any](ctx context.Context, q querier, c model.Collection) ([]model.Item[T], error) {
+	rows, err := q.QueryContext(ctx, `SELECT id, data FROM records WHERE collection = ? AND deleted = 0 ORDER BY seq`, c)
 	if err != nil {
 		return nil, err
 	}
@@ -197,8 +211,25 @@ func (s *Store) Apply(ctx context.Context, c model.Change) error {
 }
 
 // Load writes the records of an export file, all of them or none. Records with
-// the same id are replaced, and other records stay.
-func (s *Store) Load(ctx context.Context, records []model.Record) error {
+// the same id are replaced, and other records stay. old says that the file is from
+// before there were properties.
+func (s *Store) Load(ctx context.Context, records []model.Record, old bool) error {
+	return s.inTx(ctx, func(tx *sql.Tx) error {
+		if old {
+			var err error
+			if records, err = upgrade(ctx, tx, records); err != nil {
+				return err
+			}
+		}
+		if err := s.write(ctx, tx, records); err != nil {
+			return err
+		}
+		return s.dropUnusedProperty(ctx, tx, records)
+	})
+}
+
+// write puts records in an order in which each finds the ones it points at.
+func (s *Store) write(ctx context.Context, tx *sql.Tx, records []model.Record) error {
 	ops := make([]model.Op, 0, len(records))
 	for _, c := range model.LoadOrder {
 		for _, r := range records {
@@ -210,10 +241,39 @@ func (s *Store) Load(ctx context.Context, records []model.Record) error {
 	if len(ops) != len(records) {
 		return model.Refuse("The file holds a kind of record that this version does not know.")
 	}
-	return s.inTx(ctx, func(tx *sql.Tx) error {
-		_, err := s.applyOps(ctx, tx, ops)
+	_, err := s.applyOps(ctx, tx, ops)
+	return err
+}
+
+// dropUnusedProperty removes the property that a new database starts with, when a
+// file brought other ones and nobody has used it.
+func (s *Store) dropUnusedProperty(ctx context.Context, tx *sql.Tx, loaded []model.Record) error {
+	others := false
+	for _, r := range loaded {
+		if r.Collection == model.Properties {
+			if r.ID == model.FirstProperty {
+				return nil
+			}
+			others = true
+		}
+	}
+	if !others {
+		return nil
+	}
+	properties, err := list[model.Property](ctx, tx, model.Properties)
+	if err != nil {
 		return err
-	})
+	}
+	for _, p := range properties {
+		if p.ID == model.FirstProperty && p.Data == model.NewProperty() {
+			_, err = s.remove(ctx, tx, model.Op{Collection: model.Properties, ID: p.ID})
+		}
+	}
+	var used *model.RefusedError
+	if errors.As(err, &used) {
+		return nil
+	}
+	return err
 }
 
 // applyOps returns the ids of the photos that were deleted.
@@ -259,43 +319,38 @@ func (s *Store) put(ctx context.Context, tx *sql.Tx, op model.Op) error {
 			return model.Refuse("The picture of a photo is missing.")
 		}
 	}
-	return write(ctx, tx, op.Collection, op.ID, data, false)
+	return save(ctx, tx, op.Collection, op.ID, data, false)
 }
 
-// claimTreeID refuses an ID that another tree has or ever had, and keeps the ID
-// a corrected tree had before.
+// claimTreeID refuses an ID that another tree has or ever had in the same
+// property, and keeps the ID a tree had before it was corrected or moved.
 func claimTreeID(ctx context.Context, tx *sql.Tx, id string, data json.RawMessage) (json.RawMessage, error) {
 	var t model.Tree
 	if err := json.Unmarshal(data, &t); err != nil {
 		return nil, err
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT id, data FROM records WHERE collection = ?`, model.Trees)
+	trees, err := list[model.Tree](ctx, tx, model.Trees)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-	former := t.FormerIDs
-	for rows.Next() {
-		var otherID, raw string
-		var other model.Tree
-		if err := rows.Scan(&otherID, &raw); err != nil {
-			return nil, err
+	wanted := model.Former{Property: t.Property, TreeID: t.TreeID}
+	had := t.Former
+	for _, other := range trees {
+		if other.Data.Property == "" { // it waits for its own upgrade
+			continue
 		}
-		if err := json.Unmarshal([]byte(raw), &other); err != nil {
-			return nil, err
-		}
-		taken := append(slices.Clone(other.FormerIDs), other.TreeID)
-		if otherID == id {
-			former = append(former, taken...)
-		} else if slices.Contains(taken, t.TreeID) {
-			return nil, model.Refuse("%s is already used, and an ID is never used twice. Choose another one.", t.TreeID)
+		if other.ID == id {
+			had = append(had, other.Data.IDs()...)
+		} else if slices.ContainsFunc(other.Data.IDs(), wanted.Same) {
+			return nil, model.Refuse("%s is already used in this property, and an ID is never used twice. Choose another one.", t.TreeID)
 		}
 	}
-	if err := rows.Err(); err != nil {
-		return nil, err
+	t.Former = nil
+	for _, f := range had {
+		if !f.Same(wanted) && !slices.ContainsFunc(t.Former, f.Same) {
+			t.Former = append(t.Former, f)
+		}
 	}
-	slices.Sort(former)
-	t.FormerIDs = slices.DeleteFunc(slices.Compact(former), func(f string) bool { return f == t.TreeID })
 	return json.Marshal(t)
 }
 
@@ -304,9 +359,10 @@ var children = map[model.Collection][]struct {
 	collection model.Collection
 	field      string
 }{
-	model.Entries:   {{model.Photos, "$.entry"}},
-	model.Purchases: {{model.Photos, "$.purchase"}},
-	model.Materials: {{model.Counts, "$.material"}, {model.Postponements, "$.material"}},
+	model.Entries:    {{model.Photos, "$.entry"}},
+	model.Purchases:  {{model.Photos, "$.purchase"}},
+	model.Materials:  {{model.Counts, "$.material"}, {model.Postponements, "$.material"}},
+	model.Properties: {{model.Counts, "$.property"}},
 }
 
 func (s *Store) remove(ctx context.Context, tx *sql.Tx, op model.Op) ([]string, error) {
@@ -315,6 +371,21 @@ func (s *Store) remove(ctx context.Context, tx *sql.Tx, op model.Op) ([]string, 
 		return nil, model.Refuse("A tree cannot be deleted. Correct it, or mark it dead.")
 	case model.SettingsColl:
 		return nil, model.Refuse("The settings cannot be deleted.")
+	case model.Properties:
+		used, err := has(ctx, tx, `SELECT 1 FROM records WHERE deleted = 0 AND collection IN ('trees', 'entries', 'jobs', 'purchases') AND ? IN (json_extract(data, '$.property'), json_extract(data, '$.keptAt'))`, op.ID)
+		if err != nil {
+			return nil, err
+		}
+		if used {
+			return nil, model.Refuse("Something still belongs to this property, so it cannot be deleted.")
+		}
+		others, err := has(ctx, tx, `SELECT 1 FROM records WHERE deleted = 0 AND collection = ? AND id <> ?`, model.Properties, op.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !others {
+			return nil, model.Refuse("This is the only property, so it cannot be deleted.")
+		}
 	case model.Materials:
 		used, err := has(ctx, tx, `SELECT 1 FROM records WHERE deleted = 0 AND collection IN ('entries', 'purchases', 'plan') AND instr(data, ?) > 0`, `"`+op.ID+`"`)
 		if err != nil {
@@ -328,7 +399,7 @@ func (s *Store) remove(ctx context.Context, tx *sql.Tx, op model.Op) ([]string, 
 	if err != nil || !ok {
 		return nil, err
 	}
-	if err := write(ctx, tx, op.Collection, op.ID, json.RawMessage("null"), true); err != nil {
+	if err := save(ctx, tx, op.Collection, op.ID, json.RawMessage("null"), true); err != nil {
 		return nil, err
 	}
 	var gone []string
@@ -341,7 +412,7 @@ func (s *Store) remove(ctx context.Context, tx *sql.Tx, op model.Op) ([]string, 
 			return nil, err
 		}
 		for _, id := range ids {
-			if err := write(ctx, tx, c.collection, id, json.RawMessage("null"), true); err != nil {
+			if err := save(ctx, tx, c.collection, id, json.RawMessage("null"), true); err != nil {
 				return nil, err
 			}
 			if c.collection == model.Photos {
@@ -352,7 +423,7 @@ func (s *Store) remove(ctx context.Context, tx *sql.Tx, op model.Op) ([]string, 
 	return gone, nil
 }
 
-func write(ctx context.Context, tx *sql.Tx, c model.Collection, id string, data json.RawMessage, deleted bool) error {
+func save(ctx context.Context, tx *sql.Tx, c model.Collection, id string, data json.RawMessage, deleted bool) error {
 	_, err := tx.ExecContext(ctx, `
 		INSERT INTO records (collection, id, seq, deleted, data)
 		VALUES (?, ?, (SELECT COALESCE(MAX(seq), 0) + 1 FROM records), ?, ?)

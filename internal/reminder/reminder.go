@@ -2,12 +2,14 @@
 package reminder
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -25,6 +27,7 @@ const (
 	contact   = "https://github.com/s1n7ax/rootbook"
 	maxListed = 6 // jobs named in one notification; the due list has them all
 	maxName   = 80
+	maxBody   = 3000 // bytes; a push message holds about 4,000 with everything
 	retryGap  = 5 * time.Minute
 )
 
@@ -197,11 +200,15 @@ func (r *Reminder) compose(ctx context.Context, s model.Settings, today string) 
 	if len(jobs) == 0 {
 		return nil, nil
 	}
-	var f forecast.Forecast
-	if rain {
-		f = r.forecast.Get(ctx, s)
+	properties, err := store.List[model.Property](ctx, r.store, model.Properties)
+	if err != nil {
+		return nil, err
 	}
-	m := Compose(g, jobs, f, s.RainyMm, today)
+	var forecasts map[string]forecast.Forecast
+	if rain {
+		forecasts = r.forecast.All(ctx, properties, s.TimeZone)
+	}
+	m := Compose(g, properties, jobs, forecasts, s.RainyMm, today)
 	return &m, nil
 }
 
@@ -223,8 +230,9 @@ func garden(ctx context.Context, s *store.Store) (g due.Garden, err error) {
 	return g, err
 }
 
-// Compose writes the notification for the jobs that are announced today.
-func Compose(g due.Garden, jobs []due.Job, f forecast.Forecast, rainyMm float64, today string) Message {
+// Compose writes the notification for the jobs that are announced today. It names
+// the properties when there are several.
+func Compose(g due.Garden, properties []model.Item[model.Property], jobs []due.Job, forecasts map[string]forecast.Forecast, rainyMm float64, today string) Message {
 	treeIDs := map[string]string{}
 	for _, t := range g.Trees {
 		treeIDs[t.ID] = t.Data.TreeID
@@ -233,14 +241,22 @@ func Compose(g due.Garden, jobs []due.Job, f forecast.Forecast, rainyMm float64,
 	for _, m := range g.Materials {
 		units[m.ID] = m.Data.Unit
 	}
+	names := map[string]string{}
+	if len(properties) > 1 {
+		for _, p := range properties {
+			names[p.ID] = p.Data.Name
+		}
+	}
 	title := "1 job to do"
 	if len(jobs) > 1 {
 		title = strconv.Itoa(len(jobs)) + " jobs to do"
 	}
 	var lines []string
-	rain := false
+	rain := map[string]bool{}
 	for i, j := range jobs {
-		rain = rain || due.NeedsRain(j, today)
+		if due.NeedsRain(j, today) {
+			rain[j.Property] = true
+		}
 		if i >= maxListed {
 			continue
 		}
@@ -249,37 +265,60 @@ func Compose(g due.Garden, jobs []due.Job, f forecast.Forecast, rainyMm float64,
 			line += ", " + Amount(j.Amount, units[j.Material]) + " per tree"
 		}
 		line += ": " + when(j.Date, today)
-		if len(j.Trees) > 0 {
-			ids := make([]string, len(j.Trees))
-			for i, id := range j.Trees {
-				ids[i] = treeIDs[id]
-			}
-			line += " (" + shorten(strings.Join(ids, ", ")) + ")"
+		if where := where(j, names[j.Property], treeIDs); where != "" {
+			line += " (" + shorten(where) + ")"
 		}
 		lines = append(lines, line)
 	}
 	if n := len(jobs) - maxListed; n > 0 {
 		lines = append(lines, fmt.Sprintf("and %d more", n))
 	}
-	if rain {
-		lines = append(lines, rainLine(f, rainyMm, today), "Apply on wet soil, never on dry soil.")
+	for _, p := range properties {
+		if rain[p.ID] || rain[""] { // a job for no property may be done in any of them
+			lines = append(lines, rainLine(forecasts[p.ID], names[p.ID], rainyMm, today))
+		}
 	}
-	return Message{Title: title, Body: strings.Join(lines, "\n")}
+	if len(rain) > 0 {
+		lines = append(lines, "Apply on wet soil, never on dry soil.")
+	}
+	return Message{Title: title, Body: cut(strings.Join(lines, "\n"))}
 }
 
-func rainLine(f forecast.Forecast, mm float64, today string) string {
+// where says which trees a job is for, and in which property when it has a name.
+func where(j due.Job, property string, treeIDs map[string]string) string {
+	ids := make([]string, len(j.Trees))
+	for i, id := range j.Trees {
+		ids[i] = treeIDs[id]
+	}
+	// "Coconut 2" comes before "Coconut 10".
+	slices.SortFunc(ids, func(a, b string) int {
+		kind := func(id string) string { return strings.TrimRight(id, "0123456789") }
+		return cmp.Or(strings.Compare(kind(a), kind(b)), cmp.Compare(len(a), len(b)), strings.Compare(a, b))
+	})
+	trees := strings.Join(ids, ", ")
+	if property != "" && trees != "" {
+		return property + ": " + trees
+	}
+	return property + trees
+}
+
+func rainLine(f forecast.Forecast, property string, mm float64, today string) string {
+	in, about := "", ""
+	if property != "" {
+		in, about = " in "+shorten(property), " for "+shorten(property)
+	}
 	if f.Days == nil {
-		return "The rain forecast is missing."
+		return "The rain forecast" + about + " is missing."
 	}
 	rainy := due.RainyDays(f.Days, today, mm)
 	if len(rainy) == 0 {
-		return fmt.Sprintf("No rainy day in the next %d days.", due.RainDays)
+		return fmt.Sprintf("No rainy day%s in the next %d days.", in, due.RainDays)
 	}
 	days := make([]string, len(rainy))
 	for i, r := range rainy {
 		days[i] = fmt.Sprintf("%s (%.0f mm)", shortDate(r.Date), r.Mm)
 	}
-	return "Rain expected: " + strings.Join(days, ", ") + "."
+	return "Rain expected" + in + ": " + strings.Join(days, ", ") + "."
 }
 
 func when(date, today string) string {
@@ -324,4 +363,12 @@ func shorten(s string) string {
 		return s
 	}
 	return string(r[:maxName-1]) + "…"
+}
+
+// cut keeps a message short enough for a push service.
+func cut(body string) string {
+	if len(body) <= maxBody {
+		return body
+	}
+	return strings.ToValidUTF8(body[:maxBody], "") + "…"
 }

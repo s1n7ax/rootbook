@@ -13,7 +13,7 @@ import {
 	type Item,
 	newId,
 	type Op,
-	type Tree,
+	firstProperty,
 } from './model.ts';
 import { forget, markSignedIn, OfflineError, request, SignedOutError, sync } from './sync.ts';
 
@@ -28,28 +28,33 @@ class App {
 	garden = $state.raw<Garden>(emptyGarden());
 	queue = $state.raw<db.Queued[]>([]);
 	syncState = $state<SyncState>('done');
-	forecast = $state.raw<{ fetchedAt: string; days: Rain[] | null } | undefined>();
+	#forecasts = $state.raw<db.Forecasts>({});
+	#chosen = $state('');
 	#now = $state(Date.now());
 
 	settings = $derived({ ...defaultSettings, ...this.garden.settings[0]?.data });
 	today = $derived(todayIn(this.settings.timeZone, new Date(this.#now)));
 	jobs = $derived(dueJobs(this.garden, this.today));
-	/** The coming rain, or null when the forecast is missing. */
-	rain = $derived(
-		this.forecast?.days && this.#now - Date.parse(this.forecast.fetchedAt) < forecastLife
-			? this.forecast.days
-			: null,
-	);
 	refused = $derived(this.queue.filter((c) => c.refused !== undefined));
 	/** The records with a change that was not sent yet, as "collection/id". */
 	#waiting = $derived(new Set(this.queue.flatMap((c) => c.ops.map((op) => `${op.collection}/${op.id}`))));
-	/** Every tree, in the order of their IDs. */
+	/** Every property, in the order of their names. */
+	properties = $derived([...this.garden.properties].sort((a, b) => inOrder(a.data.name, b.data.name)));
+	/** With only one property, nothing about properties is shown. */
+	several = $derived(this.properties.length > 1);
+	/** The property that the lists show, or empty for all of them. */
+	property = $derived(this.several && this.properties.some((p) => p.id === this.#chosen) ? this.#chosen : '');
+	#propertyNames = $derived(new Map(this.properties.map((p) => [p.id, p.data.name])));
+	/** Every tree, property by property, in the order of their IDs. */
 	trees = $derived(
-		[...this.garden.trees].sort((a, b) =>
-			a.data.treeId.localeCompare(b.data.treeId, 'en', { numeric: true }),
+		[...this.garden.trees].sort(
+			(a, b) =>
+				inOrder(this.propertyName(a.data.property), this.propertyName(b.data.property)) ||
+				inOrder(a.data.property, b.data.property) ||
+				inOrder(a.data.treeId, b.data.treeId),
 		),
 	);
-	#treeIds = $derived(new Map(this.garden.trees.map((t) => [t.id, t.data.treeId])));
+	#trees = $derived(new Map(this.garden.trees.map((t) => [t.id, t.data])));
 
 	isWaiting(collection: Collection, id: string): boolean {
 		return this.#waiting.has(`${collection}/${id}`);
@@ -60,24 +65,66 @@ class App {
 	}
 
 	treeIdOf(id: string): string {
-		return this.#treeIds.get(id) ?? '?';
+		return this.#trees.get(id)?.treeId ?? '?';
+	}
+
+	/** Returns the property of a tree, or nothing when there is no such tree. */
+	propertyOf(tree: string | null | undefined): string | undefined {
+		return this.#trees.get(tree ?? '')?.property;
+	}
+
+	propertyName(id: string): string {
+		return this.#propertyNames.get(id) ?? '';
+	}
+
+	/** Returns the property a form starts with: `wanted`, or else the one that is shown. */
+	propertyFor(wanted?: string): string {
+		if (wanted && this.#propertyNames.has(wanted)) return wanted;
+		return this.property || (this.properties[0]?.id ?? firstProperty);
+	}
+
+	/** Returns where a material is kept: at each property, or in one place without a name. */
+	placesOf(material: Pick<Data['materials'], 'separate'>): { id: string; name: string }[] {
+		if (!material.separate) return [{ id: '', name: '' }];
+		return this.properties.map((p) => ({ id: p.id, name: this.several ? p.data.name : '' }));
+	}
+
+	/** Whether the lists show something of this property, or about these trees. */
+	shows(property: string, trees: string[] = []): boolean {
+		if (!this.property || property === this.property) return true;
+		return trees.some((t) => this.propertyOf(t) === this.property);
+	}
+
+	/** Shows one property, or all of them. This device remembers it. */
+	async choose(property: string): Promise<void> {
+		this.#chosen = property;
+		await db.write(async (tx) => db.setMeta(tx, 'property', property));
+	}
+
+	/** Returns the coming rain at a property, or null when the forecast is missing. */
+	rainAt(property: string): Rain[] | null {
+		const forecast = this.#forecasts[property];
+		if (!forecast || this.#now - Date.parse(forecast.fetchedAt) >= forecastLife) return null;
+		return forecast.days;
 	}
 
 	/** Reads the copy on this device again, after this or another tab changed it. */
 	async refresh(): Promise<void> {
-		const [garden, queue, forecast] = await Promise.all([
+		const [garden, queue, forecasts] = await Promise.all([
 			db.readGarden(),
 			db.readQueue(),
-			db.readMeta('forecast'),
+			db.readMeta('forecasts'),
 		]);
 		this.garden = garden;
 		this.queue = queue;
-		this.forecast = forecast;
+		this.#forecasts = forecasts ?? {};
 		this.#now = Date.now();
 	}
 
 	async start(): Promise<void> {
 		this.signedIn = (await db.readMeta('signedIn')) ?? false;
+		// Only here, because a refresh that began before a choice would undo it.
+		this.#chosen = (await db.readMeta('property')) ?? '';
 		if (this.signedIn) await this.refresh();
 		this.started = true;
 		channel?.addEventListener('message', () => void this.refresh());
@@ -107,7 +154,7 @@ class App {
 		try {
 			await sync();
 			this.syncState = 'done';
-			await this.#loadForecast();
+			await this.#loadForecasts();
 		} catch (err) {
 			if (err instanceof SignedOutError) {
 				await markSignedIn(false);
@@ -123,9 +170,9 @@ class App {
 		if (this.syncState === 'done') void this.#fetchPhotos();
 	}
 
-	async #loadForecast(): Promise<void> {
-		const forecast = await (await request('GET', '/api/forecast')).json();
-		await db.write(async (tx) => db.setMeta(tx, 'forecast', forecast));
+	async #loadForecasts(): Promise<void> {
+		const forecasts = await (await request('GET', '/api/forecast')).json();
+		await db.write(async (tx) => db.setMeta(tx, 'forecasts', forecasts));
 	}
 
 	#fetching = false;
@@ -161,9 +208,15 @@ class App {
 		});
 		await forget();
 		this.signedIn = false;
+		this.#chosen = '';
 		await this.refresh();
 		channel?.postMessage('changed');
 	}
+}
+
+/** Compares two names, so that "Coconut 2" comes before "Coconut 10". */
+function inOrder(a: string, b: string): number {
+	return a.localeCompare(b, 'en', { numeric: true });
 }
 
 const channel = 'BroadcastChannel' in globalThis ? new BroadcastChannel('rootbook') : undefined;
@@ -185,15 +238,4 @@ export async function loadPhoto(id: string): Promise<Blob> {
 	const blob = await (await request('GET', `/api/photos/${id}`)).blob();
 	await db.savePhoto({ id, bytes: await blob.arrayBuffer(), type: blob.type });
 	return blob;
-}
-
-/** Suggests the next free tree ID, such as P04 after P03. */
-export function nextTreeId(trees: Item<Tree>[]): string {
-	const numbers = usedTreeIds(trees).flatMap((id) => /^P(\d+)$/.exec(id)?.slice(1).map(Number) ?? []);
-	return 'P' + String(Math.max(0, ...numbers) + 1).padStart(2, '0');
-}
-
-/** Returns every ID that a tree has or ever had. */
-export function usedTreeIds(trees: Item<Tree>[]): string[] {
-	return trees.flatMap((t) => [t.data.treeId, ...(t.data.formerIds ?? [])]);
 }

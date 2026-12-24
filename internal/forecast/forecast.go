@@ -1,4 +1,4 @@
-// Package forecast gets the daily rain for the garden from Open-Meteo.
+// Package forecast gets the daily rain at each property from Open-Meteo.
 package forecast
 
 import (
@@ -36,7 +36,7 @@ func (e *StatusError) Error() string {
 	return fmt.Sprintf("the weather service answered with status %d", e.Status)
 }
 
-// Forecast is the coming rain. Days is nil when the forecast is missing.
+// Forecast is the coming rain at one place. Days is nil when it is missing.
 type Forecast struct {
 	FetchedAt string     `json:"fetchedAt"`
 	Days      []due.Rain `json:"days"`
@@ -44,59 +44,89 @@ type Forecast struct {
 
 type place struct{ lat, lon, zone string }
 
-// Client asks the weather service, and remembers its last answer.
-type Client struct {
-	url string
-	now func() time.Time
-
+// answer is the last one for a place. Its lock is held while the service is asked.
+type answer struct {
 	mu      sync.Mutex
-	place   place
 	last    Forecast
 	at      time.Time
 	failure time.Time
 }
 
-// New returns a client for the weather service at url.
-func New(url string) *Client { return &Client{url: url, now: time.Now} }
+// Client asks the weather service, and remembers its last answer for each place.
+type Client struct {
+	url string
+	now func() time.Time
 
-// Get returns the forecast for the garden, or one without days when the garden
-// has no location or the service cannot be reached.
-func (c *Client) Get(ctx context.Context, s model.Settings) Forecast {
-	if s.Latitude == nil || s.Longitude == nil {
-		return Forecast{}
-	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if p := (place{round(*s.Latitude), round(*s.Longitude), s.TimeZone}); p != c.place {
-		c.place, c.last, c.at, c.failure = p, Forecast{}, time.Time{}, time.Time{}
-	}
-	now := c.now()
-	if now.Sub(c.at) >= fresh && now.Sub(c.failure) >= retryGap {
-		// The answer is kept for everybody, so the one who asked may leave.
-		days, err := c.fetch(context.WithoutCancel(ctx))
-		if err != nil {
-			slog.Warn("the rain forecast cannot be loaded", "err", err)
-			c.failure = now
-		} else {
-			c.last, c.at = Forecast{FetchedAt: now.UTC().Format(time.RFC3339), Days: days}, now
-		}
-	}
-	if now.Sub(c.at) >= usable {
-		return Forecast{}
-	}
-	return c.last
+	mu      sync.Mutex
+	answers map[place]*answer
 }
 
-// round keeps 2 decimals, about 1 km, so the exact garden is never sent.
+// New returns a client for the weather service at url.
+func New(url string) *Client {
+	return &Client{url: url, now: time.Now, answers: map[place]*answer{}}
+}
+
+// All returns the forecast for each property, by its id. A property without a
+// location has none, and neither has one whose forecast cannot be loaded.
+func (c *Client) All(ctx context.Context, properties []model.Item[model.Property], zone string) map[string]Forecast {
+	// They are asked together, because each may take a while to fail.
+	forecasts := make([]Forecast, len(properties))
+	var wg sync.WaitGroup
+	for i, p := range properties {
+		wg.Go(func() { forecasts[i] = c.get(ctx, p.Data, zone) })
+	}
+	wg.Wait()
+	all := map[string]Forecast{}
+	for i, p := range properties {
+		if forecasts[i].Days != nil {
+			all[p.ID] = forecasts[i]
+		}
+	}
+	return all
+}
+
+func (c *Client) get(ctx context.Context, property model.Property, zone string) Forecast {
+	if property.Latitude == nil || property.Longitude == nil {
+		return Forecast{}
+	}
+	p := place{round(*property.Latitude), round(*property.Longitude), zone}
+	c.mu.Lock()
+	a := c.answers[p]
+	if a == nil {
+		a = &answer{}
+		c.answers[p] = a
+	}
+	c.mu.Unlock()
+
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	now := c.now()
+	if now.Sub(a.at) >= fresh && now.Sub(a.failure) >= retryGap {
+		// The answer is kept for everybody, so the one who asked may leave.
+		days, err := c.fetch(context.WithoutCancel(ctx), p)
+		if err != nil {
+			slog.Warn("a rain forecast cannot be loaded", "err", err)
+			a.failure = now
+		} else {
+			a.last, a.at = Forecast{FetchedAt: now.UTC().Format(time.RFC3339), Days: days}, now
+		}
+	}
+	if now.Sub(a.at) >= usable {
+		return Forecast{}
+	}
+	return a.last
+}
+
+// round keeps 2 decimals, about 1 km, so the exact place is never sent.
 func round(f float64) string {
 	return strconv.FormatFloat(math.Round(f*100)/100, 'f', 2, 64)
 }
 
-func (c *Client) fetch(ctx context.Context) ([]due.Rain, error) {
+func (c *Client) fetch(ctx context.Context, p place) ([]due.Rain, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	q := url.Values{
-		"latitude": {c.place.lat}, "longitude": {c.place.lon}, "timezone": {c.place.zone},
+		"latitude": {p.lat}, "longitude": {p.lon}, "timezone": {p.zone},
 		"daily": {"precipitation_sum"}, "forecast_days": {strconv.Itoa(due.RainDays + 1)},
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.url+"?"+q.Encode(), nil)

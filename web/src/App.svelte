@@ -16,6 +16,8 @@
 	import NotFound from './pages/NotFound.svelte';
 	import Plan from './pages/Plan.svelte';
 	import PlanForm from './pages/PlanForm.svelte';
+	import Properties from './pages/Properties.svelte';
+	import PropertyForm from './pages/PropertyForm.svelte';
 	import PurchaseForm from './pages/PurchaseForm.svelte';
 	import Purchases from './pages/Purchases.svelte';
 	import Settings from './pages/Settings.svelte';
@@ -42,6 +44,8 @@
 		[/^\/materials\/([^/]+)$/, MaterialForm],
 		[/^\/plan$/, Plan],
 		[/^\/plan\/([^/]+)$/, PlanForm],
+		[/^\/properties$/, Properties],
+		[/^\/properties\/([^/]+)$/, PropertyForm],
 		[/^\/contacts$/, Contacts],
 		[/^\/contacts\/([^/]+)$/, ContactForm],
 		[/^\/settings$/, Settings],
@@ -63,7 +67,16 @@
 			href: '/more',
 			label: 'More',
 			icon: 'more',
-			under: ['/more', '/purchases', '/materials', '/plan', '/contacts', '/settings', '/waiting'],
+			under: [
+				'/more',
+				'/purchases',
+				'/materials',
+				'/plan',
+				'/properties',
+				'/contacts',
+				'/settings',
+				'/waiting',
+			],
 		},
 	] as const;
 	const isHere = (tab: (typeof tabs)[number]) =>

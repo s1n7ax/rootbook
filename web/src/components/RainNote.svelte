@@ -4,25 +4,41 @@
 	import { rainDays, rainyDays } from '../lib/due.ts';
 	import Icon from './Icon.svelte';
 
-	const rainy = $derived(app.rain && rainyDays(app.rain, app.today, app.settings.rainyMm));
+	let { property }: { property: string } = $props();
+
+	// A job for no property may be done in any of them.
+	const places = $derived(
+		app.properties
+			.filter((p) => !property || p.id === property)
+			.map(({ id, data }) => {
+				const rain = app.rainAt(id);
+				return {
+					id,
+					name: property ? '' : data.name,
+					placed: data.latitude !== null,
+					rainy: rain && rainyDays(rain, app.today, app.settings.rainyMm),
+				};
+			}),
+	);
 </script>
 
 <div class="rain">
 	<Icon name="rain" />
 	<div>
-		{#if !rainy}
+		{#each places as { id, name, placed, rainy } (id)}
 			<p>
-				<strong>The rain forecast is missing.</strong>
-				{#if app.settings.latitude === null}<a href="/settings">Set the garden's location</a>{/if}
+				{#if name && app.several}{name}:{/if}
+				{#if !rainy}
+					<strong>The rain forecast is missing.</strong>
+					{#if !placed}<a href="/properties/{id}">Set the location</a>{/if}
+				{:else if rainy.length === 0}
+					<strong>No rainy day in the next {rainDays} days.</strong>
+				{:else}
+					<strong>Rain expected:</strong>
+					{rainy.map((r) => `${show(r.date, 'short')} (${Math.round(r.mm)} mm)`).join(', ')}
+				{/if}
 			</p>
-		{:else if rainy.length === 0}
-			<p><strong>No rainy day in the next {rainDays} days.</strong></p>
-		{:else}
-			<p>
-				<strong>Rain expected:</strong>
-				{rainy.map((r) => `${show(r.date, 'short')} (${Math.round(r.mm)} mm)`).join(', ')}
-			</p>
-		{/if}
+		{/each}
 		<p>Apply on wet soil, never on dry soil.</p>
 	</div>
 </div>

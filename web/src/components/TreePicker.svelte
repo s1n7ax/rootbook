@@ -4,12 +4,25 @@
 
 	let {
 		selected = $bindable(),
+		property = '',
 		label = 'Trees',
 		hint = '',
-	}: { selected: string[]; label?: string; hint?: string } = $props();
+	}: {
+		selected: string[];
+		/** Where the trees are, or empty for those of all properties. */
+		property?: string;
+		label?: string;
+		hint?: string;
+	} = $props();
 
-	// Dead trees are offered only where they are chosen already.
-	const offered = $derived(app.trees.filter((t) => t.data.status !== 'dead' || selected.includes(t.id)));
+	// Dead trees, and those of another property, are offered only where they are chosen already.
+	const offered = $derived(
+		app.trees.filter(
+			({ id, data }) =>
+				selected.includes(id) || (data.status !== 'dead' && (!property || data.property === property)),
+		),
+	);
+	const named = (tree: (typeof offered)[0]) => app.several && tree.data.property !== property;
 	const all = $derived(offered.length > 0 && offered.every((t) => selected.includes(t.id)));
 </script>
 
@@ -20,6 +33,7 @@
 		{#each offered as tree (tree.id)}
 			<label>
 				<input type="checkbox" value={tree.id} bind:group={selected} />
+				{#if named(tree)}<span>{app.propertyName(tree.data.property)}</span>{/if}
 				<TreeTag id={tree.id} />
 			</label>
 		{/each}
@@ -28,7 +42,9 @@
 				{all ? 'None' : 'All'}
 			</button>
 		{/if}
-		{#if offered.length === 0}<p class="hint soft">There are no trees yet.</p>{/if}
+		{#if offered.length === 0}<p class="hint soft">
+				There are no trees{property && app.several ? ' in this property' : ''} yet.
+			</p>{/if}
 	</div>
 </fieldset>
 
