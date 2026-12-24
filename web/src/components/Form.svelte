@@ -6,7 +6,7 @@
 </script>
 
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { setContext, type Snippet } from 'svelte';
 	import { router } from '../lib/router.svelte.ts';
 	import Page from './Page.svelte';
 
@@ -28,6 +28,10 @@
 		removeQuestion?: string;
 		children: Snippet;
 	} = $props();
+
+	/** Whether a part of the form still prepares something, such as a photo. */
+	const parts = $state({ preparing: false });
+	setContext('form', parts);
 
 	let busy = $state(false);
 	let asking = $state(false);
@@ -59,7 +63,7 @@
 	>
 		{@render children()}
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
-		<button class="primary" disabled={busy}>{saveLabel}</button>
+		<button class="primary" disabled={busy || parts.preparing}>{saveLabel}</button>
 	</form>
 	{#if remove}
 		{#if asking}

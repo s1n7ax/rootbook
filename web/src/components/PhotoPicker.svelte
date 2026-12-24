@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getContext } from 'svelte';
 	import { app } from '../lib/app.svelte.ts';
 	import { show } from '../lib/dates.ts';
 	import { type NewPhoto, prepare, UnreadablePictureError } from '../lib/photos.ts';
@@ -10,12 +11,15 @@
 		onadd,
 	}: { photos: NewPhoto[]; label?: string; onadd?: () => Promise<void> } = $props();
 
+	/** The form around it, which must not be saved without the photos. */
+	const form = getContext<{ preparing: boolean } | undefined>('form');
 	let busy = $state(false);
 	let error = $state('');
 
 	async function choose(e: Event & { currentTarget: HTMLInputElement }) {
 		const input = e.currentTarget;
 		busy = true;
+		if (form) form.preparing = true;
 		error = '';
 		try {
 			for (const file of input.files ?? []) photos = [...photos, await prepare(file, app.settings.timeZone)];
@@ -29,6 +33,7 @@
 		}
 		input.value = '';
 		busy = false;
+		if (form) form.preparing = false;
 	}
 
 	const preview = (photo: NewPhoto) => (node: HTMLImageElement) => {
