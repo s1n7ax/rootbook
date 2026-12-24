@@ -6,13 +6,21 @@ Rootbook keeps the records of one person's trees, from the day a seedling is bou
 
 ### Trees
 
+**Property**:
+A piece of land where trees stand. Every tree is in exactly one, and each property counts its own trees.
+_Avoid_: Garden, land, site, location, tag
+
 **Tree**:
 One plant that is tracked on its own, from seedling to grown tree. It is still a tree while it sits in its polybag, and after it dies.
 _Avoid_: Plant, palm, seedling
 
 **Tree ID**:
-The short name of one tree, such as P01, which is also on the tag next to it in the garden. It belongs to that tree forever.
+The name of one tree in its property, made of its kind and a number, such as Coconut 1. It is also on the tag next to the tree. It is never used for another tree of that property.
 _Avoid_: Number, code, tag
+
+**Earlier ID**:
+A Tree ID that a tree had before it was corrected or moved, such as P01. It stays taken in the property where the tree had it.
+_Avoid_: Old ID, former ID
 
 **Kind**:
 What species a tree is, such as coconut.
@@ -67,7 +75,7 @@ Something that is bought in an amount and used up on the trees, such as compost,
 _Avoid_: Item, supply, product
 
 **Materials in hand**:
-What is left of each material.
+What is left of each material. A material is kept in one place for all properties, or separately at each property.
 _Avoid_: Stock, inventory
 
 **Count**:
