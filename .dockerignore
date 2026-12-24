@@ -1,0 +1,12 @@
+# Only what the Dockerfile copies.
+*
+!main.go
+!go.mod
+!go.sum
+!internal
+!web
+web/node_modules
+web/dist/app
+web/e2e
+web/test-results
+web/playwright-report
