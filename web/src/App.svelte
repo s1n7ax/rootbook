@@ -85,6 +85,9 @@
 	const waiting = $derived(app.queue.length - app.refused.length);
 	const lateOrToday = $derived(app.jobs.filter((j) => j.date && j.date <= app.today).length);
 
+	/** Every database has a property, so without one the first copy has not arrived yet. */
+	const empty = $derived(app.properties.length === 0);
+
 	void app.start();
 
 	$effect(() => {
@@ -123,13 +126,20 @@
 					{waiting === 1 ? '1 change is' : `${waiting} changes are`} waiting to be sent
 				</a>
 			{:else if app.syncState === 'offline'}
-				<p class="notice">Rootbook cannot be reached. You see the copy on this device.</p>
+				<p class="notice">
+					Rootbook cannot be reached.
+					{empty ? 'Nothing is on this device yet.' : 'You see the copy on this device.'}
+				</p>
 			{:else if app.syncState === 'failed'}
 				<p class="notice refused">The server has a problem. What you add stays on this device.</p>
+			{:else if empty}
+				<p class="notice">Everything is being loaded to this device.</p>
 			{/if}
-			{#key router.path + router.query}
-				<page.component id={page.id} />
-			{/key}
+			{#if !empty}
+				{#key router.path + router.query}
+					<page.component id={page.id} />
+				{/key}
+			{/if}
 		</main>
 	</div>
 {/if}

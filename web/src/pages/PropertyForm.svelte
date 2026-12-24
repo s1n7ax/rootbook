@@ -12,7 +12,7 @@
 		[...trees, ...entries, ...jobs, ...purchases].some((r) => r.data.property === id) ||
 		purchases.some((p) => p.data.keptAt === id);
 
-	let name = $state(old?.name ?? `Property ${app.properties.length + 1}`);
+	let name = $state(old?.name ?? freeName());
 	let latitude = $state(old?.latitude?.toFixed(2) ?? '');
 	let longitude = $state(old?.longitude?.toFixed(2) ?? '');
 	let answer = $state('');
@@ -20,10 +20,19 @@
 	/** About 1 km. The exact place is not kept. */
 	const rounded = (s: string) => (s.trim() === '' ? null : Math.round(Number(s) * 100) / 100);
 
+	function isTaken(wanted: string): boolean {
+		return app.properties.some((p) => p.id !== id && p.data.name.toLowerCase() === wanted.toLowerCase());
+	}
+
+	function freeName(): string {
+		let n = app.properties.length + 1;
+		while (isTaken(`Property ${n}`)) n++;
+		return `Property ${n}`;
+	}
+
 	async function save() {
 		const wanted = name.trim();
-		if (app.properties.some((p) => p.id !== id && p.data.name.toLowerCase() === wanted.toLowerCase()))
-			throw new InputError(`There is already a property called ${wanted}.`);
+		if (isTaken(wanted)) throw new InputError(`There is already a property called ${wanted}.`);
 		if ((latitude.trim() === '') !== (longitude.trim() === ''))
 			throw new InputError('The location needs both numbers.');
 		await app.save([

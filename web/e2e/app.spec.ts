@@ -747,3 +747,39 @@ test('each property has its own costs, and its own materials where they are kept
 	await expect(dolomite).toHaveText(/^\s*Dolomite\s*Not counted yet\s*$/);
 	await sent(page);
 });
+
+test('a material that is kept separately is always taken from a property', async ({ browser, rootbook }) => {
+	const page = await device(browser, rootbook);
+	// A page that is opened at once waits for the first copy.
+	await page.route('**/api/sync', async (route) => {
+		await new Promise((done) => setTimeout(done, 1_000));
+		await route.continue();
+	});
+	await page.goto('/properties/first');
+	await expect(page.getByText('Everything is being loaded to this device.')).toBeVisible();
+	await expect(page.getByLabel('Name')).toHaveValue('Property 1');
+	await page.unroute('**/api/sync');
+	await addProperty(page, 'Property 3');
+	await page.goto('/properties/new');
+	await expect(page.getByLabel('Name')).toHaveValue('Property 4');
+
+	await page.goto('/materials/new');
+	await page.getByLabel('Name').fill('Straw');
+	await page.getByLabel('Separately at each property').check();
+	await save(page);
+	await page.goto('/jobs/new');
+	await page.getByLabel('What has to be done').fill('Fill the compost bin');
+	await page.getByLabel('Property').selectOption('No property');
+	await save(page);
+
+	await page.getByRole('link', { name: 'Done' }).click();
+	await page.getByRole('button', { name: 'Add a material that was used' }).click();
+	await page.getByLabel('Material used').selectOption('Straw');
+	await page.getByLabel('How much per tree', { exact: true }).fill('300');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByRole('alert')).toContainText('Each property has its own Straw.');
+	await page.getByLabel('Property').selectOption('Home');
+	await save(page);
+	await page.goto('/materials');
+	await expect(page.locator('.list li')).toHaveText(/Straw\s*Home\s*-300 kg.*Property 3\s*Not counted yet/);
+});

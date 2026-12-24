@@ -59,11 +59,17 @@
 		const finishes = old?.job ?? (ownJob ? job?.key : undefined);
 		if (trees.length === 0 && !finishes) throw new InputError('Choose at least one tree.');
 		const typed = uses.filter((u) => u.material);
+		const where = trees.length > 0 || !app.several ? app.propertyFor(property) : property;
+		const apart = typed.map((u) => app.find('materials', u.material)).find((m) => m?.separate);
+		if (apart && !where)
+			throw new InputError(
+				`Each property has its own ${apart.name}. Choose the property where it was taken from.`,
+			);
 		const { uses: read, ops } = readUses(typed, action === 'Fertilizer', newId);
 		const createdAt = new Date().toISOString();
 		const entry: Entry = {
 			date,
-			property: trees.length > 0 ? app.propertyFor(property) : property,
+			property: where,
 			trees: [...trees],
 			action,
 			details: details.trim(),
