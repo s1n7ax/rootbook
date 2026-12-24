@@ -69,10 +69,19 @@ func (s *Server) Handler() http.Handler {
 	api.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) { fail(w, http.StatusNotFound, "There is nothing here.") })
 
 	mux := http.NewServeMux()
-	mux.Handle("/api/", http.NewCrossOriginProtection().Handler(api))
+	mux.Handle("/api/", readAll(http.NewCrossOriginProtection().Handler(api)))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
 	mux.HandleFunc("/", s.webApp)
 	return secure(mux)
+}
+
+// readAll reads what is left of a request before the answer is sent. A browser
+// takes an answer that comes while it is still sending for a broken connection.
+func readAll(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		next.ServeHTTP(w, r)
+		_, _ = io.CopyN(io.Discard, r.Body, maxPhoto)
+	})
 }
 
 func secure(next http.Handler) http.Handler {
@@ -173,7 +182,6 @@ func (s *Server) photo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer f.Close()
-	w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
 	http.ServeContent(w, r, "", time.Time{}, f)
 }
 

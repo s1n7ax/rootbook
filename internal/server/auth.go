@@ -36,24 +36,23 @@ type guard struct {
 	now   func() time.Time
 }
 
-// wait returns how long tries are still refused.
-func (g *guard) wait() time.Duration {
+// try counts one try, or returns how long tries are still refused. It does both
+// in one step, so guesses that are sent together cannot slip through.
+func (g *guard) try(right bool) time.Duration {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	return g.until.Sub(g.now())
-}
-
-func (g *guard) record(right bool) {
-	g.mu.Lock()
-	defer g.mu.Unlock()
+	if wait := g.until.Sub(g.now()); wait > 0 {
+		return wait
+	}
 	if right {
 		g.wrong = 0
-		return
+		return 0
 	}
 	g.wrong++
 	if over := g.wrong - freeTries; over >= 0 {
 		g.until = g.now().Add(min(firstWait<<min(over, 10), longestTry))
 	}
+	return 0
 }
 
 // checkPassword signs every device out when the password setting was changed
@@ -92,12 +91,6 @@ func checkPassword(ctx context.Context, s *store.Store, password string) error {
 }
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
-	if wait := s.guard.wait(); wait > 0 {
-		seconds := int(wait.Seconds()) + 1
-		w.Header().Set("Retry-After", strconv.Itoa(seconds))
-		fail(w, http.StatusTooManyRequests, "Too many wrong passwords. Try again in "+minutes(seconds)+".")
-		return
-	}
 	var body struct {
 		Password string `json:"password"`
 	}
@@ -106,7 +99,12 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	}
 	given, want := sha256.Sum256([]byte(body.Password)), sha256.Sum256([]byte(s.password))
 	right := subtle.ConstantTimeCompare(given[:], want[:]) == 1
-	s.guard.record(right)
+	if wait := s.guard.try(right); wait > 0 {
+		seconds := int(wait.Seconds()) + 1
+		w.Header().Set("Retry-After", strconv.Itoa(seconds))
+		fail(w, http.StatusTooManyRequests, "Too many wrong passwords. Try again in "+minutes(seconds)+".")
+		return
+	}
 	if !right {
 		slog.Warn("a wrong password was given")
 		fail(w, http.StatusUnauthorized, "The password is wrong.")

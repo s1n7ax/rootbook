@@ -199,6 +199,43 @@ func TestWrongPasswordsAreSlowedDown(t *testing.T) {
 	r.want(http.StatusNoContent, "POST", "/api/login", right)
 }
 
+// A guess that is still on its way when the wait begins must not be judged.
+func TestGuessesSentTogetherAreSlowedDown(t *testing.T) {
+	r := start(t, t.TempDir(), password, nil)
+	const guesses = 20
+	var bodies []*io.PipeWriter
+	statuses := make(chan int, guesses)
+	for range guesses {
+		in, out := io.Pipe()
+		bodies = append(bodies, out)
+		go func() {
+			res, err := http.Post(r.url+"/api/login", "application/json", in)
+			if err != nil {
+				statuses <- 0
+				return
+			}
+			res.Body.Close()
+			statuses <- res.StatusCode
+		}()
+		if _, err := out.Write([]byte(`{"password":`)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, b := range bodies {
+		_, _ = b.Write([]byte(`"a guess"}`))
+		b.Close()
+	}
+	judged := 0
+	for range guesses {
+		if <-statuses == http.StatusUnauthorized {
+			judged++
+		}
+	}
+	if judged > freeTries {
+		t.Errorf("%d guesses were judged, want at most %d", judged, freeTries)
+	}
+}
+
 func TestAnotherSiteCannotUseTheSession(t *testing.T) {
 	r := start(t, t.TempDir(), password, nil)
 	r.signIn()
@@ -273,6 +310,36 @@ func TestPhotosFollowTheirEntry(t *testing.T) {
 	for _, rec := range r.sync(0).Records {
 		if rec.Collection == model.Photos && !rec.Deleted {
 			t.Error("the photo's record stayed behind")
+		}
+	}
+}
+
+// A phone sends a photo again when the first answer got lost. An answer that comes
+// before the phone has sent everything looks like a broken connection to it.
+func TestAnAnswerWaitsForTheWholePhoto(t *testing.T) {
+	r := start(t, t.TempDir(), password, nil)
+	r.want(http.StatusUnauthorized, "PUT", "/api/photos/p", picture)
+	r.signIn()
+	r.want(http.StatusNoContent, "PUT", "/api/photos/p", picture)
+	for id, status := range map[string]int{"p": http.StatusNoContent, "not-a-picture": http.StatusUnprocessableEntity} {
+		in, out := io.Pipe()
+		go func() {
+			defer out.Close()
+			for range 64 {
+				if _, err := out.Write(make([]byte, 1<<16)); err != nil {
+					t.Errorf("%s: the server stopped reading: %v", id, err)
+					return
+				}
+			}
+		}()
+		req, _ := http.NewRequest("PUT", r.url+"/api/photos/"+id, in)
+		res, err := r.client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		if res.StatusCode != status {
+			t.Errorf("%s: status %d, want %d", id, res.StatusCode, status)
 		}
 	}
 }
