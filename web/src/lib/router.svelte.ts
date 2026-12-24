@@ -1,7 +1,6 @@
 class Router {
 	path = $state(location.pathname);
 	query = $state.raw(new URLSearchParams(location.search));
-	#depth = 0;
 
 	constructor() {
 		addEventListener('popstate', () => this.#read());
@@ -13,18 +12,20 @@ class Router {
 	}
 
 	go(to: string): void {
-		this.#depth++;
-		history.pushState(null, '', to);
+		history.pushState(this.#depth + 1, '', to);
 		this.#read();
 		scrollTo(0, 0);
 	}
 
+	/** How many pages of the app are before this one. The browser keeps it with each page. */
+	get #depth(): number {
+		return Number(history.state ?? 0);
+	}
+
 	/** Goes to the page before this one, or to `fallback` when the app was opened here. */
 	back(fallback: string): void {
-		if (this.#depth > 0) {
-			this.#depth--;
-			history.back();
-		} else {
+		if (this.#depth > 0) history.back();
+		else {
 			history.replaceState(null, '', fallback);
 			this.#read();
 		}

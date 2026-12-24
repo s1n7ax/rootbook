@@ -120,8 +120,15 @@ export function readPhotoIds(): Promise<string[]> {
 	return read('photos', (s) => s.getAllKeys() as IDBRequest<string[]>);
 }
 
+export async function hasPhotoRecord(id: string): Promise<boolean> {
+	return (await read('records', (s) => s.count(['photos', id]))) > 0;
+}
+
+/** Keeps a photo from the server, unless this device was signed out meanwhile. */
 export function savePhoto(photo: StoredPhoto): Promise<void> {
-	return write(async (tx) => void tx.objectStore('photos').put(photo));
+	return write(async (tx) => {
+		if (await done(tx.objectStore('meta').get('signedIn'))) tx.objectStore('photos').put(photo);
+	});
 }
 
 /** Records that go when the record they belong to goes, as on the server. */
@@ -191,7 +198,11 @@ export function retryRefused(): Promise<void> {
 /** Throws a refused change away. The next sync brings back what it replaced. */
 export function discard(n: number): Promise<void> {
 	return write(async (tx) => {
-		tx.objectStore('queue').delete(n);
+		const queue = tx.objectStore('queue');
+		const change: Queued | undefined = await done(queue.get(n));
+		for (const op of change?.ops ?? [])
+			if (op.collection === 'photos') tx.objectStore('photos').delete(op.id);
+		queue.delete(n);
 		setMeta(tx, 'database', '');
 	});
 }

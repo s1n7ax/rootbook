@@ -15,7 +15,7 @@ import {
 	type Op,
 	type Tree,
 } from './model.ts';
-import { markSignedIn, OfflineError, request, SignedOutError, sync } from './sync.ts';
+import { forget, markSignedIn, OfflineError, request, SignedOutError, sync } from './sync.ts';
 
 type SyncState = 'done' | 'busy' | 'offline' | 'failed';
 
@@ -159,7 +159,7 @@ class App {
 		await request('POST', '/api/logout').catch((err) => {
 			if (!(err instanceof SignedOutError)) throw err;
 		});
-		await db.clear();
+		await forget();
 		this.signedIn = false;
 		await this.refresh();
 		channel?.postMessage('changed');

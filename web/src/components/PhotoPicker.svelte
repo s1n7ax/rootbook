@@ -8,7 +8,7 @@
 		photos = $bindable(),
 		label = 'Photos',
 		onadd,
-	}: { photos: NewPhoto[]; label?: string; onadd?: () => void } = $props();
+	}: { photos: NewPhoto[]; label?: string; onadd?: () => Promise<void> } = $props();
 
 	let busy = $state(false);
 	let error = $state('');
@@ -19,10 +19,13 @@
 		error = '';
 		try {
 			for (const file of input.files ?? []) photos = [...photos, await prepare(file, app.settings.timeZone)];
-			onadd?.();
+			await onadd?.();
 		} catch (err) {
 			console.warn('a photo was not added', err);
-			error = err instanceof UnreadablePictureError ? err.message : 'The photo could not be added.';
+			error =
+				err instanceof UnreadablePictureError
+					? err.message
+					: 'This device could not save the photo. It may be out of space.';
 		}
 		input.value = '';
 		busy = false;

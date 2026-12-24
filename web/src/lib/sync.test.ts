@@ -24,6 +24,7 @@ function apply(change: { id: string; ops: ServerRecord[] }): string | undefined 
 		}
 		if (op.collection === 'entries' && !op.delete)
 			for (const t of (op.data as Entry).trees) if (!find('trees', t)) return 'no such tree';
+		if (op.collection === 'photos' && !op.delete && !uploads.includes(op.id)) return 'no picture';
 		const seq = Math.max(0, ...records.map((r) => r.seq)) + 1;
 		records = records.filter((r) => r.collection !== op.collection || r.id !== op.id);
 		records.push({ collection: op.collection, id: op.id, seq, deleted: op.delete, data: op.data });
@@ -155,4 +156,23 @@ test('deleting an entry deletes its photos', async () => {
 	await commit('c2', [remove('entries', 'e')]);
 	const g = await readGarden();
 	expect([g.entries, g.photos, g.trees.length]).toEqual([[], [], 1]);
+});
+
+test('an entry made offline is sent, although its photo was deleted again before that', async () => {
+	online = false;
+	await commit('c1', [put('trees', 'a', tree('T01'))]);
+	await commit(
+		'c2',
+		[
+			put('entries', 'e', entry('from the garden', 'a')),
+			put('photos', 'p', { date: '2026-12-24', note: '', entry: 'e', createdAt: '' }),
+		],
+		[{ id: 'p', bytes: new ArrayBuffer(3), type: 'image/jpeg' }],
+	);
+	await commit('c3', [remove('photos', 'p')]);
+	online = true;
+	await sync();
+	expect(await readQueue()).toEqual([]);
+	expect((await readGarden()).entries).toHaveLength(1);
+	expect(records.filter((r) => !r.deleted).map((r) => r.id)).toEqual(['a', 'e']);
 });

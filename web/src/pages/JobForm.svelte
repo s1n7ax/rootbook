@@ -25,8 +25,9 @@
 	async function save() {
 		if (!title.trim()) throw new InputError('Say what has to be done.');
 		if (repeats && !n) throw new InputError('Say how often the job repeats.');
-		// A changed date replaces the one that counts from the last time it was done.
-		const moved = date !== shown;
+		// The date in the form replaces the one that counts from the last time it was
+		// done, when it was changed or when nothing is counted any more.
+		const moved = date !== shown || (Boolean(old?.every) && !repeats);
 		const last = lastDone(app.garden.entries).get(id) ?? '';
 		await app.save([
 			put('jobs', old ? id : newId(), {

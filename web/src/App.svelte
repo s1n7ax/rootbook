@@ -72,8 +72,13 @@
 	const waiting = $derived(app.queue.length - app.refused.length);
 	const lateOrToday = $derived(app.jobs.filter((j) => j.date && j.date <= app.today).length);
 
-	void app.start().then(() => {
-		if (app.signedIn) renew().catch((err) => console.info('the push subscription was not renewed', err));
+	void app.start();
+
+	$effect(() => {
+		if (!app.signedIn) return;
+		renew().catch((err) => console.info('the push subscription was not renewed', err));
+		// Otherwise the browser may delete waiting entries when the device is full.
+		void navigator.storage?.persist?.();
 	});
 </script>
 

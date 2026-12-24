@@ -1,7 +1,18 @@
 // Sends the waiting changes to the server and brings back what changed there.
 // The page and the service worker both use it.
 
-import { type Queued, readMeta, readPhoto, readQueue, setMeta, takeOver, write } from './db.ts';
+import {
+	clear,
+	hasPhotoRecord,
+	type Queued,
+	readMeta,
+	readPhoto,
+	readQueue,
+	setMeta,
+	takeOver,
+	write,
+} from './db.ts';
+import type { Op } from './model.ts';
 
 /** The server cannot be reached. Everything stays on this device until it can. */
 export class OfflineError extends Error {
@@ -70,11 +81,13 @@ export function sync(): Promise<void> {
 		for (;;) {
 			const waiting = (await readQueue()).filter((c) => c.refused === undefined);
 			const changes = waiting.slice(0, batch);
-			const refusedPhotos = await sendPhotos(changes);
+			const { refused: refusedPhotos, gone } = await sendPhotos(changes);
 			const res = await request('POST', '/api/sync', {
 				database: (await readMeta('database')) ?? '',
 				since: (await readMeta('since')) ?? 0,
-				changes: changes.filter((c) => !refusedPhotos.has(c.id)).map(({ id, ops }) => ({ id, ops })),
+				changes: changes
+					.filter((c) => !refusedPhotos.has(c.id))
+					.map(({ id, ops }) => ({ id, ops: ops.filter((op) => !gone.has(op)) })),
 			});
 			const answer = await res.json();
 			for (const [id, refused] of refusedPhotos) answer.results.push({ id, refused });
@@ -84,14 +97,21 @@ export function sync(): Promise<void> {
 	});
 }
 
-/** Sends the pictures that belong to the changes, and returns the refused ones. */
-async function sendPhotos(changes: Queued[]): Promise<Map<string, string>> {
+/**
+ * Sends the pictures that belong to the changes. It returns the changes with a
+ * refused picture, and the photos that were deleted again before they were sent.
+ */
+async function sendPhotos(changes: Queued[]) {
 	const refused = new Map<string, string>();
+	const gone = new Set<Op>();
 	for (const change of changes)
 		for (const op of change.ops) {
 			if (op.collection !== 'photos' || op.delete) continue;
 			const photo = await readPhoto(op.id);
-			if (!photo) continue; // only its note or date changed, or the server will say it is missing
+			if (!photo) {
+				if (!(await hasPhotoRecord(op.id))) gone.add(op);
+				continue;
+			}
 			try {
 				await request('PUT', `/api/photos/${op.id}`, photo.bytes);
 			} catch (err) {
@@ -100,7 +120,7 @@ async function sendPhotos(changes: Queued[]): Promise<Map<string, string>> {
 				refused.set(change.id, err.message);
 			}
 		}
-	return refused;
+	return { refused, gone };
 }
 
 let last: Promise<unknown> = Promise.resolve();
@@ -111,6 +131,11 @@ function alone(task: () => Promise<void>): Promise<void> {
 	const run = last.then(task, task);
 	last = run.catch(() => {});
 	return run;
+}
+
+/** Removes everything from this device, once a running sync cannot write any more. */
+export function forget(): Promise<void> {
+	return alone(clear);
 }
 
 export function markSignedIn(signedIn: boolean): Promise<void> {

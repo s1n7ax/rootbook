@@ -99,6 +99,36 @@ test('measurements and photos are on the tree page, the newest first', async ({ 
 	await page.getByRole('button', { name: /^Open: Photo of/ }).click();
 	// It was made smaller on the device.
 	await expect(page.locator('dialog img')).toHaveJSProperty('naturalWidth', 2560);
+	await sent(page);
+
+	// Signing out leaves nothing on the device, not even in the browser's own cache.
+	const photo = (): Promise<number> =>
+		page.evaluate(async () => {
+			const open = indexedDB.open('rootbook');
+			await new Promise((ok) => (open.onsuccess = ok));
+			const keys = open.result.transaction('photos').objectStore('photos').getAllKeys();
+			await new Promise((ok) => (keys.onsuccess = ok));
+			const id = (window as { photo?: string }).photo ?? String(keys.result[0]);
+			(window as { photo?: string }).photo = id;
+			return (await fetch(`/api/photos/${id}`)).status;
+		});
+	await page.getByRole('link', { name: 'More' }).click();
+	await page.getByRole('link', { name: 'Settings' }).click();
+	expect(await photo()).toBe(200);
+	await page.getByRole('button', { name: 'Sign out' }).click();
+	await page.getByRole('button', { name: 'Sign out' }).click();
+	await expect(page.getByLabel('Password')).toBeVisible();
+	expect(await photo()).toBe(401);
+	const { origins } = await page.context().storageState({ indexedDB: true });
+	// Playwright's types leave this part of its answer out.
+	type Kept = { indexedDB?: { stores: { name: string; records: unknown[] }[] }[] };
+	const stores = (origins as Kept[]).flatMap((o) => o.indexedDB?.flatMap((db) => db.stores) ?? []);
+	expect(stores.map((s) => [s.name, s.records.length])).toEqual([
+		['meta', 0],
+		['photos', 0],
+		['queue', 0],
+		['records', 0],
+	]);
 });
 
 test('without a connection the app opens, and takes an entry with a photo', async ({ browser, rootbook }) => {
@@ -228,6 +258,62 @@ test('the fertilizer plan makes the jobs', async ({ browser, rootbook }) => {
 	await expect(page.getByRole('link', { name: 'Fertilizer' })).toHaveCount(2);
 	await page.goto('/');
 	await expect(page.getByText('No job is waiting.')).toBeVisible();
+});
+
+test('a repeating job can be done one last time, and Back stays in the app', async ({
+	browser,
+	rootbook,
+}) => {
+	const page = await device(browser, rootbook, '2026-12-24T09:00:00+05:30');
+	await page.goto('/jobs/new');
+	await page.getByLabel('What has to be done').fill('Water the young trees');
+	await page.getByLabel('It repeats').check();
+	await page.getByLabel('Next date').or(page.getByLabel('Date')).first().fill('2026-12-24');
+	await page.getByRole('button', { name: 'Save' }).click();
+	const job = page.locator('.list li', { hasText: 'Water the young trees' });
+	await job.getByRole('link', { name: 'Done' }).click();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(job).toContainText('In 7 days');
+
+	await page.goto('/log');
+	await page.goto('/');
+	await job.getByRole('link', { name: 'Water the young trees' }).click();
+	await page.goBack();
+	await job.getByRole('link', { name: 'Water the young trees' }).click();
+	await page.reload();
+	await page.getByRole('button', { name: 'Back' }).click();
+	await job.getByRole('link', { name: 'Water the young trees' }).click();
+	await page.getByLabel('It repeats').uncheck();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(job).toContainText('In 7 days');
+	await expect(job).not.toContainText('Repeats');
+
+	// A page that was opened first has nothing before it, also after the phone's own Back.
+	await page.goto('/contacts');
+	await page.getByRole('link', { name: 'Add contact' }).click();
+	await page.goBack();
+	await page.getByRole('button', { name: 'Back' }).click();
+	await expect(page.getByRole('heading', { name: 'More' })).toBeVisible();
+});
+
+test('a device that signs in again gets its reminders again', async ({ browser, rootbook }) => {
+	const page = await device(browser, rootbook);
+	await page.context().grantPermissions(['notifications']);
+	// The push service is on the internet, so its answer is made up here.
+	await page.addInitScript(() => {
+		const subscription = { endpoint: 'https://push.example/1', keys: { p256dh: 'a', auth: 'b' } };
+		PushManager.prototype.getSubscription = async () =>
+			({ toJSON: () => subscription }) as unknown as PushSubscription;
+	});
+	const told = () => page.waitForResponse('**/api/push/subscription');
+	await Promise.all([told(), page.reload()]);
+	await rootbook.stop();
+	rootbook.password = 'another made-up password';
+	await rootbook.start();
+	await page.reload();
+	await page.getByLabel('Password').fill(rootbook.password);
+	const [answer] = await Promise.all([told(), page.getByRole('button', { name: 'Sign in' }).click()]);
+	expect(answer.status()).toBe(204);
 });
 
 test('rainy days are named for a fertilizer job that is due', async ({ browser, rootbook }) => {

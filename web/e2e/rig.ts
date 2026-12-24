@@ -14,6 +14,7 @@ export class Rootbook {
 	url = '';
 	/** The rain the weather service answers with, or undefined while it is away. */
 	rain: { date: string; mm: number }[] | undefined;
+	password = password;
 	#data = mkdtempSync(join(tmpdir(), 'rootbook-e2e-'));
 	#process: ChildProcess | undefined;
 	#port = 0;
@@ -38,7 +39,7 @@ export class Rootbook {
 		this.#process = spawn(resolve('../rootbook'), {
 			stdio: ['ignore', 'ignore', process.env.DEBUG ? 'inherit' : 'ignore'],
 			env: {
-				ROOTBOOK_PASSWORD: password,
+				ROOTBOOK_PASSWORD: this.password,
 				ROOTBOOK_DATA: this.#data,
 				ROOTBOOK_ADDR: `127.0.0.1:${this.#port}`,
 				ROOTBOOK_FORECAST_URL: `http://127.0.0.1:${(this.#weather.address() as AddressInfo).port}`,
