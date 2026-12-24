@@ -157,8 +157,9 @@ func newTreeIDs(ctx context.Context, tx *sql.Tx, records []model.Record) (map[st
 			continue
 		}
 		is := model.Former{Property: model.FirstProperty}
+		kind := strings.Join(strings.Fields(t.Kind), " ") // as in an ID, so that Same finds it
 		for n := 1; ; n++ {
-			is.TreeID = fmt.Sprintf("%s %d", strings.TrimSpace(t.Kind), n)
+			is.TreeID = fmt.Sprintf("%s %d", kind, n)
 			if !slices.ContainsFunc(taken, is.Same) {
 				break
 			}

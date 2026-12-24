@@ -27,6 +27,9 @@ export type Property = { name: string; latitude: number | null; longitude: numbe
 /** The id of the property that every new database starts with. */
 export const firstProperty = 'first';
 
+/** Returns a tree ID the way the server keeps it, without needless spaces. */
+export const tidyTreeId = (typed: string) => typed.trim().replace(/\s+/g, ' ');
+
 /** An ID that a tree had, and the property it had it in. */
 export type Former = { property: string; treeId: string };
 

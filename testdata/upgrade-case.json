@@ -65,6 +65,36 @@
 			}
 		},
 		{
+			"collection": "trees",
+			"id": "t11",
+			"data": {
+				"treeId": "P11",
+				"kind": "King  Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": ""
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t12",
+			"data": {
+				"treeId": "P12",
+				"kind": "King Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": ""
+			}
+		},
+		{
 			"collection": "entries",
 			"id": "e1",
 			"data": {
@@ -262,6 +292,50 @@
 				"place": "",
 				"status": "planted",
 				"notes": ""
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t11",
+			"data": {
+				"treeId": "King Coconut 1",
+				"kind": "King  Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": "",
+				"property": "first",
+				"former": [
+					{
+						"property": "first",
+						"treeId": "P11"
+					}
+				]
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t12",
+			"data": {
+				"treeId": "King Coconut 2",
+				"kind": "King Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": "",
+				"property": "first",
+				"former": [
+					{
+						"property": "first",
+						"treeId": "P12"
+					}
+				]
 			}
 		},
 		{

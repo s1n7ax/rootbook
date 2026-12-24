@@ -3,7 +3,7 @@
 	import Form, { InputError } from '../components/Form.svelte';
 	import PropertyField from '../components/PropertyField.svelte';
 	import { app } from '../lib/app.svelte.ts';
-	import { type Former, newId, put, type Status, statuses } from '../lib/model.ts';
+	import { type Former, newId, put, type Status, statuses, tidyTreeId } from '../lib/model.ts';
 	import { isTaken, splitJobs, suggestTreeId } from '../lib/trees.ts';
 	import NotFound from './NotFound.svelte';
 
@@ -28,7 +28,7 @@
 	let notes = $state(old?.notes ?? '');
 
 	async function save() {
-		const wanted = treeId.trim().replace(/\s+/g, ' ');
+		const wanted = tidyTreeId(treeId);
 		if (isTaken(app.garden.trees, id, property, wanted)) {
 			const where = app.several ? ` in ${app.propertyName(property)}` : '';
 			throw new InputError(

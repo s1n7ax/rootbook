@@ -122,7 +122,10 @@ func TestOldFileFindsFreeIDs(t *testing.T) {
 	for _, tree := range trees {
 		got[tree.ID] = tree.Data.TreeID
 	}
-	want := map[string]string{"own": "Coconut 1", "t1": "Coconut 2", "t2": "Mango 1", "t3": "coconut 3", "t10": "Coconut 4"}
+	want := map[string]string{
+		"own": "Coconut 1", "t1": "Coconut 2", "t2": "Mango 1", "t3": "coconut 3", "t10": "Coconut 4",
+		"t11": "King Coconut 1", "t12": "King Coconut 2",
+	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}

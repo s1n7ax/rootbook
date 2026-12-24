@@ -2,7 +2,7 @@
 // the same in internal/store/upgrade.go, and both run testdata/upgrade-case.json.
 
 import type { StoredRecord } from './db.ts';
-import { type Former, firstProperty, type Property, type Tree } from './model.ts';
+import { type Former, firstProperty, type Property, tidyTreeId, type Tree } from './model.ts';
 
 /** The property that everything from before goes to. */
 export const newProperty: { id: string; data: Property } = {
@@ -32,7 +32,7 @@ export function upgrader(records: StoredRecord[]): (old: StoredRecord) => Stored
 		.sort((a, b) => a.treeId.length - b.treeId.length || (a.treeId < b.treeId ? -1 : 1));
 	for (const tree of trees) {
 		let n = 1;
-		const name = () => `${tree.kind.trim()} ${n}`;
+		const name = () => tidyTreeId(`${tree.kind} ${n}`);
 		while (taken.has(name().toLowerCase())) n++;
 		taken.add(name().toLowerCase());
 		const former = [...(tree.formerIds ?? []), tree.treeId].map((treeId) => ({ property, treeId }));

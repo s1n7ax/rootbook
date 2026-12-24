@@ -1,10 +1,10 @@
 // What a tree is called in its property, and what goes with it when it is moved.
 
 import { type DueJob, sameKind } from './due.ts';
-import { type Garden, newId, type Op, put } from './model.ts';
+import { type Garden, newId, type Op, put, tidyTreeId } from './model.ts';
 
 /** Two IDs are the same however they were typed. */
-const plain = (id: string) => id.trim().replace(/\s+/g, ' ').toLowerCase();
+const plain = (id: string) => tidyTreeId(id).toLowerCase();
 
 /** Returns every ID that a tree has or ever had in a property. */
 function usedTreeIds(trees: Garden['trees'], property: string): string[] {
@@ -38,7 +38,7 @@ export function suggestTreeId(trees: Garden['trees'], id: string, property: stri
 	if (fits && !isTaken(trees, id, property, old.treeId)) return old.treeId;
 	if (!kind.trim()) return '';
 	const numbers = usedTreeIds(trees, property).map((used) => numberIn(used, kind) ?? 0);
-	return `${kind.trim()} ${Math.max(0, ...numbers) + 1}`;
+	return tidyTreeId(`${kind} ${Math.max(0, ...numbers) + 1}`);
 }
 
 /**
