@@ -1,0 +1,2565 @@
+{
+	"about": "Cases that both the server and the web app must pass. The trees are made up.",
+	"cases": [
+		{
+			"name": "the next fertilizer date is six months after the last application",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2026-09-08",
+							"trees": [
+								"a"
+							],
+							"action": "Fertilizer",
+							"details": "",
+							"createdAt": "2026-09-08T08:00:00Z",
+							"uses": [
+								{
+									"material": "ypm",
+									"perTree": null
+								}
+							]
+						}
+					}
+				],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-03-08",
+					"title": "Palm mix",
+					"date": "2027-03-08",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "done late, the next date counts from the day it was done",
+			"today": "2027-03-13",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2026-09-08",
+							"trees": [
+								"a"
+							],
+							"action": "Fertilizer",
+							"details": "",
+							"createdAt": "2026-09-08T08:00:00Z",
+							"uses": [
+								{
+									"material": "ypm",
+									"perTree": 800
+								}
+							]
+						}
+					},
+					{
+						"id": "e2",
+						"data": {
+							"date": "2027-03-12",
+							"trees": [
+								"a"
+							],
+							"action": "Fertilizer",
+							"details": "",
+							"createdAt": "2027-03-12T08:00:00Z",
+							"uses": [
+								{
+									"material": "ypm",
+									"perTree": 800
+								}
+							]
+						}
+					}
+				],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-09-12",
+					"title": "Palm mix",
+					"date": "2027-09-12",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "an empty plan makes no fertilizer job",
+			"today": "2027-03-13",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2026-09-08",
+							"trees": [
+								"a"
+							],
+							"action": "Fertilizer",
+							"details": "",
+							"createdAt": "2026-09-08T08:00:00Z",
+							"uses": [
+								{
+									"material": "ypm",
+									"perTree": 800
+								}
+							]
+						}
+					}
+				],
+				"jobs": [],
+				"plan": [],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": []
+		},
+		{
+			"name": "a tree that never got the fertilizer is due at the starting age",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-03-08",
+					"title": "Palm mix",
+					"date": "2027-03-08",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "the date is never before the starting age",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2026-09-08",
+							"trees": [
+								"a"
+							],
+							"action": "Fertilizer",
+							"details": "",
+							"createdAt": "2026-09-08T08:00:00Z",
+							"uses": [
+								{
+									"material": "ypm",
+									"perTree": 800
+								}
+							]
+						}
+					}
+				],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r9",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 9,
+							"untilMonths": null,
+							"every": {
+								"n": 3,
+								"unit": "month"
+							},
+							"amount": 500
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r9:2027-06-08",
+					"title": "Palm mix",
+					"date": "2027-06-08",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 500
+				}
+			]
+		},
+		{
+			"name": "another fertilizer does not move the date",
+			"today": "2027-03-13",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2026-09-08",
+							"trees": [
+								"a"
+							],
+							"action": "Fertilizer",
+							"details": "",
+							"createdAt": "2026-09-08T08:00:00Z",
+							"uses": [
+								{
+									"material": "ypm",
+									"perTree": 800
+								}
+							]
+						}
+					},
+					{
+						"id": "e2",
+						"data": {
+							"date": "2027-01-05",
+							"trees": [
+								"a"
+							],
+							"action": "Fertilizer",
+							"details": "",
+							"createdAt": "2027-01-05T08:00:00Z",
+							"uses": [
+								{
+									"material": "compost",
+									"perTree": 5000
+								}
+							]
+						}
+					}
+				],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-03-08",
+					"title": "Palm mix",
+					"date": "2027-03-08",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "using the material in another action does not move the date",
+			"today": "2027-03-13",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2026-09-08",
+							"trees": [
+								"a"
+							],
+							"action": "Fertilizer",
+							"details": "",
+							"createdAt": "2026-09-08T08:00:00Z",
+							"uses": [
+								{
+									"material": "ypm",
+									"perTree": 800
+								}
+							]
+						}
+					},
+					{
+						"id": "e2",
+						"data": {
+							"date": "2027-01-05",
+							"trees": [
+								"a"
+							],
+							"action": "Mulching",
+							"details": "",
+							"createdAt": "2027-01-05T08:00:00Z",
+							"uses": [
+								{
+									"material": "ypm",
+									"perTree": 800
+								}
+							]
+						}
+					}
+				],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-03-08",
+					"title": "Palm mix",
+					"date": "2027-03-08",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "the amount follows the age on the next date",
+			"today": "2027-03-13",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2027-03-08",
+							"trees": [
+								"a"
+							],
+							"action": "Fertilizer",
+							"details": "",
+							"createdAt": "2027-03-08T08:00:00Z",
+							"uses": [
+								{
+									"material": "ypm",
+									"perTree": 800
+								}
+							]
+						}
+					}
+				],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": 12,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					},
+					{
+						"id": "r12",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 12,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 1000
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r12:2027-09-08",
+					"title": "Palm mix",
+					"date": "2027-09-08",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 1000
+				}
+			]
+		},
+		{
+			"name": "an overdue job moves to the next row once the tree has grown out of the first",
+			"today": "2027-10-01",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": 12,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					},
+					{
+						"id": "r12",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 12,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 1000
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r12:2027-09-08",
+					"title": "Palm mix",
+					"date": "2027-09-08",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 1000
+				}
+			]
+		},
+		{
+			"name": "a tree that has grown out of the whole plan has no job",
+			"today": "2027-10-01",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": 12,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": []
+		},
+		{
+			"name": "trees with the same amount on the same day are one job",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "b",
+						"data": {
+							"treeId": "T02",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					},
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-03-08",
+					"title": "Palm mix",
+					"date": "2027-03-08",
+					"trees": [
+						"a",
+						"b"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "trees with different dates are separate jobs",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					},
+					{
+						"id": "b",
+						"data": {
+							"treeId": "T02",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-10",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-03-08",
+					"title": "Palm mix",
+					"date": "2027-03-08",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				},
+				{
+					"key": "r6:2027-03-10",
+					"title": "Palm mix",
+					"date": "2027-03-10",
+					"trees": [
+						"b"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "a postponed fertilizer job has the new date for that tree only",
+			"today": "2027-03-08",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					},
+					{
+						"id": "b",
+						"data": {
+							"treeId": "T02",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [
+					{
+						"id": "a:ypm",
+						"data": {
+							"tree": "a",
+							"material": "ypm",
+							"date": "2027-03-20",
+							"after": ""
+						}
+					}
+				],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-03-08",
+					"title": "Palm mix",
+					"date": "2027-03-08",
+					"trees": [
+						"b"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				},
+				{
+					"key": "r6:2027-03-20",
+					"title": "Palm mix",
+					"date": "2027-03-20",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "a postponement ends when the fertilizer is applied",
+			"today": "2027-03-22",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2027-03-21",
+							"trees": [
+								"a"
+							],
+							"action": "Fertilizer",
+							"details": "",
+							"createdAt": "2027-03-21T08:00:00Z",
+							"uses": [
+								{
+									"material": "ypm",
+									"perTree": 800
+								}
+							]
+						}
+					}
+				],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [
+					{
+						"id": "a:ypm",
+						"data": {
+							"tree": "a",
+							"material": "ypm",
+							"date": "2027-03-20",
+							"after": ""
+						}
+					}
+				],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-09-21",
+					"title": "Palm mix",
+					"date": "2027-09-21",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "a postponement into the next row takes that row's amount",
+			"today": "2027-08-10",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2027-02-01",
+							"trees": [
+								"a"
+							],
+							"action": "Fertilizer",
+							"details": "",
+							"createdAt": "2027-02-01T08:00:00Z",
+							"uses": [
+								{
+									"material": "ypm",
+									"perTree": 800
+								}
+							]
+						}
+					}
+				],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": 12,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					},
+					{
+						"id": "r12",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 12,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 1000
+						}
+					}
+				],
+				"postponements": [
+					{
+						"id": "a:ypm",
+						"data": {
+							"tree": "a",
+							"material": "ypm",
+							"date": "2027-09-20",
+							"after": "2027-02-01"
+						}
+					}
+				],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r12:2027-09-20",
+					"title": "Palm mix",
+					"date": "2027-09-20",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 1000
+				}
+			]
+		},
+		{
+			"name": "a dead tree, a tree in its polybag and another kind get no fertilizer job",
+			"today": "2027-04-01",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "dead",
+							"notes": ""
+						}
+					},
+					{
+						"id": "b",
+						"data": {
+							"treeId": "T02",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "",
+							"place": "",
+							"status": "in polybag",
+							"notes": ""
+						}
+					},
+					{
+						"id": "c",
+						"data": {
+							"treeId": "T03",
+							"kind": "Mango",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": []
+		},
+		{
+			"name": "the kind matches whatever its capitals",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "coconut ",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-03-08",
+					"title": "Palm mix",
+					"date": "2027-03-08",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "a month after the 31st is the last day of a shorter month",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-08-31",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2027-02-28",
+					"title": "Palm mix",
+					"date": "2027-02-28",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "months count across a leap day",
+			"today": "2028-01-01",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2027-08-31",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [],
+				"plan": [
+					{
+						"id": "r6",
+						"data": {
+							"kind": "Coconut",
+							"material": "ypm",
+							"fromMonths": 6,
+							"untilMonths": null,
+							"every": {
+								"n": 6,
+								"unit": "month"
+							},
+							"amount": 800
+						}
+					}
+				],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "r6:2028-02-29",
+					"title": "Palm mix",
+					"date": "2028-02-29",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "ypm",
+					"amount": 800
+				}
+			]
+		},
+		{
+			"name": "a one-off job is open until an entry finishes it",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2026-12-20",
+							"trees": [
+								"a"
+							],
+							"action": "Other",
+							"details": "",
+							"createdAt": "2026-12-20T08:00:00Z",
+							"job": "j1"
+						}
+					}
+				],
+				"jobs": [
+					{
+						"id": "j1",
+						"data": {
+							"title": "Check the guard",
+							"action": "Other",
+							"trees": [
+								"a"
+							],
+							"date": "2026-12-19",
+							"after": "",
+							"every": null,
+							"note": ""
+						}
+					},
+					{
+						"id": "j2",
+						"data": {
+							"title": "Buy a tag",
+							"action": "Other",
+							"trees": [],
+							"date": "2026-12-26",
+							"after": "",
+							"every": null,
+							"note": ""
+						}
+					}
+				],
+				"plan": [],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "j2",
+					"title": "Buy a tag",
+					"date": "2026-12-26",
+					"trees": [],
+					"fertilizer": false,
+					"material": "",
+					"amount": 0
+				}
+			]
+		},
+		{
+			"name": "jobs are in date order, and those without a date are last",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [
+					{
+						"id": "j1",
+						"data": {
+							"title": "No date yet",
+							"action": "Other",
+							"trees": [],
+							"date": "",
+							"after": "",
+							"every": null,
+							"note": ""
+						}
+					},
+					{
+						"id": "j2",
+						"data": {
+							"title": "Later",
+							"action": "Other",
+							"trees": [],
+							"date": "2027-01-05",
+							"after": "",
+							"every": null,
+							"note": ""
+						}
+					},
+					{
+						"id": "j3",
+						"data": {
+							"title": "Sooner",
+							"action": "Other",
+							"trees": [],
+							"date": "2026-12-01",
+							"after": "",
+							"every": null,
+							"note": ""
+						}
+					}
+				],
+				"plan": [],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "j3",
+					"title": "Sooner",
+					"date": "2026-12-01",
+					"trees": [],
+					"fertilizer": false,
+					"material": "",
+					"amount": 0
+				},
+				{
+					"key": "j2",
+					"title": "Later",
+					"date": "2027-01-05",
+					"trees": [],
+					"fertilizer": false,
+					"material": "",
+					"amount": 0
+				},
+				{
+					"key": "j1",
+					"title": "No date yet",
+					"date": "",
+					"trees": [],
+					"fertilizer": false,
+					"material": "",
+					"amount": 0
+				}
+			]
+		},
+		{
+			"name": "a repeating job counts from the day it was done",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2026-12-23",
+							"trees": [
+								"a"
+							],
+							"action": "Watering",
+							"details": "",
+							"createdAt": "2026-12-23T08:00:00Z",
+							"job": "j1"
+						}
+					}
+				],
+				"jobs": [
+					{
+						"id": "j1",
+						"data": {
+							"title": "Water",
+							"action": "Other",
+							"trees": [
+								"a"
+							],
+							"date": "2026-12-20",
+							"after": "",
+							"every": {
+								"n": 3,
+								"unit": "day"
+							},
+							"note": ""
+						}
+					}
+				],
+				"plan": [],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "j1",
+					"title": "Water",
+					"date": "2026-12-26",
+					"trees": [
+						"a"
+					],
+					"fertilizer": false,
+					"material": "",
+					"amount": 0
+				}
+			]
+		},
+		{
+			"name": "the latest entry of a repeating job counts, not the newest typed",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2026-12-23",
+							"trees": [
+								"a"
+							],
+							"action": "Watering",
+							"details": "",
+							"createdAt": "2026-12-23T08:00:00Z",
+							"job": "j1"
+						}
+					},
+					{
+						"id": "e2",
+						"data": {
+							"date": "2026-12-20",
+							"trees": [
+								"a"
+							],
+							"action": "Watering",
+							"details": "",
+							"createdAt": "2026-12-20T08:00:00Z",
+							"job": "j1"
+						}
+					}
+				],
+				"jobs": [
+					{
+						"id": "j1",
+						"data": {
+							"title": "Water",
+							"action": "Other",
+							"trees": [
+								"a"
+							],
+							"date": "2026-12-17",
+							"after": "",
+							"every": {
+								"n": 1,
+								"unit": "week"
+							},
+							"note": ""
+						}
+					}
+				],
+				"plan": [],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "j1",
+					"title": "Water",
+					"date": "2026-12-30",
+					"trees": [
+						"a"
+					],
+					"fertilizer": false,
+					"material": "",
+					"amount": 0
+				}
+			]
+		},
+		{
+			"name": "a repeating job that was postponed has the new date",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2026-12-23",
+							"trees": [
+								"a"
+							],
+							"action": "Watering",
+							"details": "",
+							"createdAt": "2026-12-23T08:00:00Z",
+							"job": "j1"
+						}
+					}
+				],
+				"jobs": [
+					{
+						"id": "j1",
+						"data": {
+							"title": "Water",
+							"action": "Other",
+							"trees": [
+								"a"
+							],
+							"date": "2027-01-02",
+							"after": "2026-12-23",
+							"every": {
+								"n": 3,
+								"unit": "day"
+							},
+							"note": ""
+						}
+					}
+				],
+				"plan": [],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "j1",
+					"title": "Water",
+					"date": "2027-01-02",
+					"trees": [
+						"a"
+					],
+					"fertilizer": false,
+					"material": "",
+					"amount": 0
+				}
+			]
+		},
+		{
+			"name": "after a postponed job is done, the date counts from that day",
+			"today": "2027-01-04",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [
+					{
+						"id": "e1",
+						"data": {
+							"date": "2026-12-23",
+							"trees": [
+								"a"
+							],
+							"action": "Watering",
+							"details": "",
+							"createdAt": "2026-12-23T08:00:00Z",
+							"job": "j1"
+						}
+					},
+					{
+						"id": "e2",
+						"data": {
+							"date": "2027-01-03",
+							"trees": [
+								"a"
+							],
+							"action": "Watering",
+							"details": "",
+							"createdAt": "2027-01-03T08:00:00Z",
+							"job": "j1"
+						}
+					}
+				],
+				"jobs": [
+					{
+						"id": "j1",
+						"data": {
+							"title": "Water",
+							"action": "Other",
+							"trees": [
+								"a"
+							],
+							"date": "2027-01-02",
+							"after": "2026-12-23",
+							"every": {
+								"n": 3,
+								"unit": "day"
+							},
+							"note": ""
+						}
+					}
+				],
+				"plan": [],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "j1",
+					"title": "Water",
+					"date": "2027-01-06",
+					"trees": [
+						"a"
+					],
+					"fertilizer": false,
+					"material": "",
+					"amount": 0
+				}
+			]
+		},
+		{
+			"name": "a dead tree leaves a shared job, and ends a job that was only for it",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "dead",
+							"notes": ""
+						}
+					},
+					{
+						"id": "b",
+						"data": {
+							"treeId": "T02",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [
+					{
+						"id": "j1",
+						"data": {
+							"title": "Measure",
+							"action": "Measured",
+							"trees": [
+								"a",
+								"b"
+							],
+							"date": "2026-12-20",
+							"after": "",
+							"every": {
+								"n": 3,
+								"unit": "month"
+							},
+							"note": ""
+						}
+					},
+					{
+						"id": "j2",
+						"data": {
+							"title": "Water",
+							"action": "Other",
+							"trees": [
+								"a"
+							],
+							"date": "2026-12-20",
+							"after": "",
+							"every": null,
+							"note": ""
+						}
+					}
+				],
+				"plan": [],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "j1",
+					"title": "Measure",
+					"date": "2026-12-20",
+					"trees": [
+						"b"
+					],
+					"fertilizer": false,
+					"material": "",
+					"amount": 0
+				}
+			]
+		},
+		{
+			"name": "the owner's own fertilizer job counts as one",
+			"today": "2026-12-24",
+			"garden": {
+				"trees": [
+					{
+						"id": "a",
+						"data": {
+							"treeId": "T01",
+							"kind": "Coconut",
+							"type": "",
+							"boughtDate": "",
+							"source": "",
+							"plantedDate": "2026-09-08",
+							"place": "",
+							"status": "planted",
+							"notes": ""
+						}
+					}
+				],
+				"entries": [],
+				"jobs": [
+					{
+						"id": "j1",
+						"data": {
+							"title": "Compost",
+							"action": "Fertilizer",
+							"trees": [
+								"a"
+							],
+							"date": "2026-12-31",
+							"after": "",
+							"every": null,
+							"note": ""
+						}
+					}
+				],
+				"plan": [],
+				"postponements": [],
+				"materials": [
+					{
+						"id": "ypm",
+						"data": {
+							"name": "Palm mix",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					},
+					{
+						"id": "compost",
+						"data": {
+							"name": "Compost",
+							"unit": "g",
+							"fertilizer": true,
+							"note": ""
+						}
+					}
+				]
+			},
+			"jobs": [
+				{
+					"key": "j1",
+					"title": "Compost",
+					"date": "2026-12-31",
+					"trees": [
+						"a"
+					],
+					"fertilizer": true,
+					"material": "",
+					"amount": 0
+				}
+			]
+		}
+	],
+	"rain": {
+		"today": "2026-12-24",
+		"mm": 5,
+		"forecast": [
+			{
+				"date": "2026-12-23",
+				"mm": 30
+			},
+			{
+				"date": "2026-12-24",
+				"mm": 5
+			},
+			{
+				"date": "2026-12-25",
+				"mm": 4.9
+			},
+			{
+				"date": "2026-12-30",
+				"mm": 12.4
+			},
+			{
+				"date": "2027-01-02",
+				"mm": 8
+			},
+			{
+				"date": "2027-01-03",
+				"mm": 40
+			}
+		],
+		"rainy": [
+			"2026-12-24",
+			"2026-12-30",
+			"2027-01-02"
+		]
+	}
+}

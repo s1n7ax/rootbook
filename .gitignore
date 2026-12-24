@@ -1,0 +1,6 @@
+/rootbook
+/data/
+/web/dist/app/
+/web/node_modules/
+/web/test-results/
+/web/playwright-report/
