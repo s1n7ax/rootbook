@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import Choices from '../components/Choices.svelte';
 	import Form, { InputError } from '../components/Form.svelte';
 	import NumberField from '../components/NumberField.svelte';
 	import PhotoPicker from '../components/PhotoPicker.svelte';
@@ -37,8 +38,7 @@
 	const materials = $derived(
 		[...app.garden.materials].sort((a, b) => a.data.name.localeCompare(b.data.name)),
 	);
-	const known = (pick: 'item' | 'place' | 'unit' | 'category') =>
-		[...new Set(app.garden.purchases.map((p) => p.data[pick]).filter(Boolean))].sort();
+	const purchases = $derived(app.garden.purchases.map((p) => p.data));
 
 	// The total follows the quantity and the unit price once one of them changes.
 	const product = () =>
@@ -141,16 +141,8 @@
 		<label class="field">Details <textarea bind:value={details}></textarea></label>
 		<TreePicker bind:selected={trees} label="For these trees" hint="Only if you want it on their pages." />
 	</Form>
-	<datalist id="items">
-		{#each known('item') as k (k)}<option value={k}></option>{/each}
-	</datalist>
-	<datalist id="places">
-		{#each known('place') as k (k)}<option value={k}></option>{/each}
-	</datalist>
-	<datalist id="units">
-		{#each known('unit') as k (k)}<option value={k}></option>{/each}
-	</datalist>
-	<datalist id="categories">
-		{#each [...new Set([...categories, ...known('category')])] as k (k)}<option value={k}></option>{/each}
-	</datalist>
+	<Choices id="items" values={purchases.map((p) => p.item)} />
+	<Choices id="places" values={purchases.map((p) => p.place)} />
+	<Choices id="units" values={purchases.map((p) => p.unit)} />
+	<Choices id="categories" values={[...categories, ...purchases.map((p) => p.category)]} />
 {/if}

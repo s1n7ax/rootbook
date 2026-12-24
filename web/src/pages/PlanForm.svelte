@@ -1,5 +1,7 @@
 <script lang="ts">
+	import Choices from '../components/Choices.svelte';
 	import Form, { InputError } from '../components/Form.svelte';
+	import IntervalField from '../components/IntervalField.svelte';
 	import MaterialUse, { emptyUse, readUses, type TypedUse } from '../components/MaterialUse.svelte';
 	import NumberField from '../components/NumberField.svelte';
 	import { app } from '../lib/app.svelte.ts';
@@ -63,19 +65,7 @@
 			<NumberField label="Until age" units={[{ label: 'months', size: 1 }]} bind:value={untilMonths} whole />
 		</div>
 		<p class="small soft">Leave "Until age" empty when it goes on forever.</p>
-		<div class="pair">
-			<NumberField label="Every" bind:value={n} whole required />
-			<label class="field">
-				Unit
-				<select bind:value={unit}>
-					<option value="day">days</option>
-					<option value="week">weeks</option>
-					<option value="month">months</option>
-				</select>
-			</label>
-		</div>
+		<IntervalField bind:n bind:unit />
 	</Form>
-	<datalist id="kinds">
-		{#each new Set(app.trees.map((t) => t.data.kind)) as k (k)}<option value={k}></option>{/each}
-	</datalist>
+	<Choices id="kinds" values={app.trees.map((t) => t.data.kind)} />
 {/if}

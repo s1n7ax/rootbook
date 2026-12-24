@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Choices from '../components/Choices.svelte';
 	import Form, { InputError } from '../components/Form.svelte';
 	import { app, nextTreeId, usedTreeIds } from '../lib/app.svelte.ts';
 	import { newId, put, type Status, statuses } from '../lib/model.ts';
@@ -17,8 +18,6 @@
 	let place = $state(old?.place ?? '');
 	let status = $state<Status>(old?.status ?? 'in polybag');
 	let notes = $state(old?.notes ?? '');
-	const known = (pick: 'kind' | 'type' | 'source') =>
-		[...new Set(app.garden.trees.map((t) => t.data[pick]).filter(Boolean))].sort();
 
 	async function save() {
 		const wanted = treeId.trim().toUpperCase();
@@ -71,13 +70,7 @@
 		<label class="field">Place in the garden <input bind:value={place} maxlength="200" /></label>
 		<label class="field">Notes <textarea bind:value={notes}></textarea></label>
 	</Form>
-	<datalist id="kinds">
-		{#each known('kind') as k (k)}<option value={k}></option>{/each}
-	</datalist>
-	<datalist id="types">
-		{#each known('type') as k (k)}<option value={k}></option>{/each}
-	</datalist>
-	<datalist id="sources">
-		{#each known('source') as k (k)}<option value={k}></option>{/each}
-	</datalist>
+	<Choices id="kinds" values={app.trees.map((t) => t.data.kind)} />
+	<Choices id="types" values={app.trees.map((t) => t.data.type)} />
+	<Choices id="sources" values={app.trees.map((t) => t.data.source)} />
 {/if}

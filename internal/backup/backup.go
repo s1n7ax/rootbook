@@ -20,9 +20,8 @@ const (
 	version     = 1
 	recordsFile = "rootbook.json"
 	photoDir    = "photos/"
-	// maxRecords and maxPhoto keep a broken file from filling the memory or the disk.
+	// maxRecords keeps a broken file from filling the memory.
 	maxRecords = 256 << 20
-	maxPhoto   = 32 << 20
 )
 
 type document struct {
@@ -139,7 +138,7 @@ func loadPhoto(s *store.Store, z *zip.Reader, id string) (bool, error) {
 		return false, model.Refuse("The export file is incomplete: a photo is missing in it.")
 	}
 	defer f.Close()
-	if info, err := f.Stat(); err != nil || info.Size() > maxPhoto {
+	if info, err := f.Stat(); err != nil || info.Size() > store.MaxPhoto {
 		return false, model.Refuse("A photo in the export file is too large.")
 	}
 	return s.SavePhoto(id, f)

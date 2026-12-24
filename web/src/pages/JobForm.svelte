@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Form, { InputError } from '../components/Form.svelte';
-	import NumberField from '../components/NumberField.svelte';
+	import IntervalField from '../components/IntervalField.svelte';
 	import TreePicker from '../components/TreePicker.svelte';
 	import { app } from '../lib/app.svelte.ts';
 	import { lastDone } from '../lib/due.ts';
@@ -74,17 +74,8 @@
 		</label>
 		<label class="check"><input type="checkbox" bind:checked={repeats} /> It repeats</label>
 		{#if repeats}
-			<div class="pair">
-				<NumberField label="Every" bind:value={n} whole required />
-				<label class="field">
-					<span class="soft small hint">counted from the day it was done</span>
-					<select bind:value={unit} aria-label="Unit">
-						<option value="day">days</option>
-						<option value="week">weeks</option>
-						<option value="month">months</option>
-					</select>
-				</label>
-			</div>
+			<IntervalField bind:n bind:unit />
+			<p class="small soft">The next date counts from the day the job was done.</p>
 		{/if}
 		<label class="field">Note <textarea bind:value={note}></textarea></label>
 	</Form>

@@ -23,7 +23,6 @@ import (
 
 const (
 	maxSync   = 8 << 20
-	maxPhoto  = 32 << 20
 	maxImport = 8 << 30
 )
 
@@ -80,7 +79,7 @@ func (s *Server) Handler() http.Handler {
 func readAll(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		next.ServeHTTP(w, r)
-		_, _ = io.CopyN(io.Discard, r.Body, maxPhoto)
+		_, _ = io.CopyN(io.Discard, r.Body, store.MaxPhoto)
 	})
 }
 
@@ -186,7 +185,7 @@ func (s *Server) photo(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) savePhoto(w http.ResponseWriter, r *http.Request) {
-	if _, err := s.store.SavePhoto(r.PathValue("id"), http.MaxBytesReader(w, r.Body, maxPhoto)); err != nil {
+	if _, err := s.store.SavePhoto(r.PathValue("id"), http.MaxBytesReader(w, r.Body, store.MaxPhoto)); err != nil {
 		failWith(w, err)
 		return
 	}

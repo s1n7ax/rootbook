@@ -46,6 +46,9 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 ) STRICT;
 `
 
+// MaxPhoto is how many bytes a photo may have.
+const MaxPhoto = 32 << 20
+
 // Store is the data folder. Its methods are safe to call at the same time.
 type Store struct {
 	db     *sql.DB
