@@ -502,7 +502,8 @@ test('the app can be installed, and a tap on a reminder opens the due list', asy
 	expect(installabilityErrors.map((e) => e.errorId)).toEqual(['in-incognito']);
 	const ids = new Promise<string>((ok) =>
 		cdp.on('ServiceWorker.workerRegistrationUpdated', (e) => {
-			if (e.registrations[0]) ok(e.registrations[0].registrationId);
+			const ours = e.registrations.find((r) => r.scopeURL.startsWith(rootbook.url));
+			if (ours) ok(ours.registrationId);
 		}),
 	);
 	await cdp.send('ServiceWorker.enable');

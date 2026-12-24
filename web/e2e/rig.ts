@@ -119,10 +119,11 @@ export async function picture(page: Page): Promise<{ name: string; mimeType: str
 }
 
 export const test = base.extend<{ rootbook: Rootbook }>({
-	rootbook: async ({}, use) => {
+	rootbook: async ({ browser }, use) => {
 		const rootbook = new Rootbook();
 		await rootbook.start();
 		await use(rootbook);
+		for (const context of browser.contexts()) await context.close();
 		await rootbook.remove();
 	},
 });
