@@ -1,6 +1,6 @@
 module github.com/s1n7ax/rootbook
 
-go 1.27.4
+go 1.27.0
 
 require (
 	github.com/SherClockHolmes/webpush-go v1.4.0
