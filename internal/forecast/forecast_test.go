@@ -1,6 +1,7 @@
 package forecast
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -48,4 +49,12 @@ func TestGet(t *testing.T) {
 	step(time.Minute, true, 1, 2)    // not asked again at once
 	step(24*time.Hour, true, 0, 3)   // too old now, so it is missing
 	step(6*time.Minute, false, 1, 4) // back
+
+	// Somebody who closes the app while the forecast loads changes nothing.
+	now = now.Add(24 * time.Hour)
+	gone, leave := context.WithCancel(t.Context())
+	leave()
+	if f := c.Get(gone, s); len(f.Days) != 1 || asked != 5 {
+		t.Errorf("got %d days after %d requests, want 1 after 5", len(f.Days), asked)
+	}
 }

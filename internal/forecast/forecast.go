@@ -72,7 +72,8 @@ func (c *Client) Get(ctx context.Context, s model.Settings) Forecast {
 	}
 	now := c.now()
 	if now.Sub(c.at) >= fresh && now.Sub(c.failure) >= retryGap {
-		days, err := c.fetch(ctx)
+		// The answer is kept for everybody, so the one who asked may leave.
+		days, err := c.fetch(context.WithoutCancel(ctx))
 		if err != nil {
 			slog.Warn("the rain forecast cannot be loaded", "err", err)
 			c.failure = now
