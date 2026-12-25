@@ -1,0 +1,442 @@
+{
+	"about": "Records from before there were properties, and what the server and the web app both turn them into. All of it is made up.",
+	"before": [
+		{
+			"collection": "trees",
+			"id": "t10",
+			"data": {
+				"treeId": "P10",
+				"kind": "Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": ""
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t2",
+			"data": {
+				"treeId": "P02",
+				"kind": "Mango",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": "",
+				"formerIds": [
+					"P05"
+				]
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t1",
+			"data": {
+				"treeId": "P01",
+				"kind": "Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": ""
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t3",
+			"data": {
+				"treeId": "P03",
+				"kind": "coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": ""
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t11",
+			"data": {
+				"treeId": "P11",
+				"kind": "King  Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": ""
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t12",
+			"data": {
+				"treeId": "P12",
+				"kind": "King Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": ""
+			}
+		},
+		{
+			"collection": "entries",
+			"id": "e1",
+			"data": {
+				"date": "2026-12-24",
+				"trees": [
+					"t1",
+					"t2"
+				],
+				"action": "Other",
+				"details": "",
+				"job": "j2",
+				"createdAt": "2026-12-24T08:00:00Z"
+			}
+		},
+		{
+			"collection": "entries",
+			"id": "e2",
+			"data": {
+				"date": "2026-12-24",
+				"trees": [],
+				"action": "Other",
+				"details": "",
+				"job": "j2",
+				"createdAt": "2026-12-24T08:00:00Z"
+			}
+		},
+		{
+			"collection": "jobs",
+			"id": "j1",
+			"data": {
+				"title": "Water",
+				"action": "Watering",
+				"trees": [
+					"t1"
+				],
+				"date": "",
+				"after": "",
+				"every": null,
+				"note": ""
+			}
+		},
+		{
+			"collection": "jobs",
+			"id": "j2",
+			"data": {
+				"title": "Water",
+				"action": "Watering",
+				"trees": [],
+				"date": "",
+				"after": "",
+				"every": null,
+				"note": ""
+			}
+		},
+		{
+			"collection": "purchases",
+			"id": "p",
+			"data": {
+				"date": "",
+				"item": "Rope",
+				"details": "",
+				"quantity": null,
+				"unit": "",
+				"unitPriceCents": null,
+				"totalCents": 100,
+				"category": "Tools",
+				"place": "",
+				"receipt": "",
+				"trees": [],
+				"material": "",
+				"materialAmount": null,
+				"createdAt": "2026-12-24T08:00:00Z"
+			}
+		},
+		{
+			"collection": "settings",
+			"id": "app",
+			"data": {
+				"reminderTime": "06:30",
+				"timeZone": "Asia/Colombo",
+				"latitude": 1.23,
+				"longitude": 2.34,
+				"rainyMm": 5
+			}
+		},
+		{
+			"collection": "contacts",
+			"id": "c",
+			"data": {
+				"name": "A made-up officer",
+				"role": "",
+				"place": "",
+				"phone": "",
+				"note": ""
+			}
+		}
+	],
+	"after": [
+		{
+			"collection": "properties",
+			"id": "first",
+			"data": {
+				"name": "Property 1",
+				"latitude": 1.23,
+				"longitude": 2.34
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t1",
+			"data": {
+				"property": "first",
+				"treeId": "Coconut 1",
+				"former": [
+					{
+						"property": "first",
+						"treeId": "P01"
+					}
+				],
+				"kind": "Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": ""
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t2",
+			"data": {
+				"property": "first",
+				"treeId": "Mango 1",
+				"former": [
+					{
+						"property": "first",
+						"treeId": "P05"
+					},
+					{
+						"property": "first",
+						"treeId": "P02"
+					}
+				],
+				"kind": "Mango",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": ""
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t3",
+			"data": {
+				"property": "first",
+				"treeId": "coconut 2",
+				"former": [
+					{
+						"property": "first",
+						"treeId": "P03"
+					}
+				],
+				"kind": "coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": ""
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t10",
+			"data": {
+				"property": "first",
+				"treeId": "Coconut 3",
+				"former": [
+					{
+						"property": "first",
+						"treeId": "P10"
+					}
+				],
+				"kind": "Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": ""
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t11",
+			"data": {
+				"treeId": "King Coconut 1",
+				"kind": "King  Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": "",
+				"property": "first",
+				"former": [
+					{
+						"property": "first",
+						"treeId": "P11"
+					}
+				]
+			}
+		},
+		{
+			"collection": "trees",
+			"id": "t12",
+			"data": {
+				"treeId": "King Coconut 2",
+				"kind": "King Coconut",
+				"type": "",
+				"boughtDate": "",
+				"source": "",
+				"plantedDate": "",
+				"place": "",
+				"status": "planted",
+				"notes": "",
+				"property": "first",
+				"former": [
+					{
+						"property": "first",
+						"treeId": "P12"
+					}
+				]
+			}
+		},
+		{
+			"collection": "entries",
+			"id": "e1",
+			"data": {
+				"date": "2026-12-24",
+				"property": "first",
+				"trees": [
+					"t1",
+					"t2"
+				],
+				"action": "Other",
+				"details": "",
+				"job": "j2",
+				"createdAt": "2026-12-24T08:00:00Z"
+			}
+		},
+		{
+			"collection": "entries",
+			"id": "e2",
+			"data": {
+				"date": "2026-12-24",
+				"property": "first",
+				"trees": [],
+				"action": "Other",
+				"details": "",
+				"job": "j2",
+				"createdAt": "2026-12-24T08:00:00Z"
+			}
+		},
+		{
+			"collection": "jobs",
+			"id": "j1",
+			"data": {
+				"title": "Water",
+				"action": "Watering",
+				"property": "",
+				"trees": [
+					"t1"
+				],
+				"date": "",
+				"after": "",
+				"every": null,
+				"note": ""
+			}
+		},
+		{
+			"collection": "jobs",
+			"id": "j2",
+			"data": {
+				"title": "Water",
+				"action": "Watering",
+				"property": "first",
+				"trees": [],
+				"date": "",
+				"after": "",
+				"every": null,
+				"note": ""
+			}
+		},
+		{
+			"collection": "purchases",
+			"id": "p",
+			"data": {
+				"property": "first",
+				"date": "",
+				"item": "Rope",
+				"details": "",
+				"quantity": null,
+				"unit": "",
+				"unitPriceCents": null,
+				"totalCents": 100,
+				"category": "Tools",
+				"place": "",
+				"receipt": "",
+				"trees": [],
+				"material": "",
+				"materialAmount": null,
+				"createdAt": "2026-12-24T08:00:00Z"
+			}
+		},
+		{
+			"collection": "settings",
+			"id": "app",
+			"data": {
+				"reminderTime": "06:30",
+				"timeZone": "Asia/Colombo",
+				"rainyMm": 5
+			}
+		},
+		{
+			"collection": "contacts",
+			"id": "c",
+			"data": {
+				"name": "A made-up officer",
+				"role": "",
+				"place": "",
+				"phone": "",
+				"note": ""
+			}
+		}
+	]
+}
